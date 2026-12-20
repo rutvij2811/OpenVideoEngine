@@ -1,0 +1,13 @@
+{
+  "name": "ve-takumi-raster",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 1 canary benchmark using Takumi (@takumi-rs/core) Rust-native Flexbox/Grid layout engine piped as raw RGBA to FFmpeg.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@takumi-rs/core": "2.23.2"
+  }
+}

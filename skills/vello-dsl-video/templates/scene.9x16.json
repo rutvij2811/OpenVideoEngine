@@ -1,0 +1,154 @@
+{
+  "$schema": "./schema.json",
+  "meta": {
+    "title": "vello-dsl Canary v1",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_s": 10.0,
+    "safe_zone": { "top": 96, "bottom": 180, "left": 72, "right": 72 },
+    "background": { "top": "#080c18", "mid": "#0c142a", "bottom": "#070b16" },
+    "hud": {
+      "label": "CANARY v1 · 9:16",
+      "engine_tag": "vello-dsl (Rust+Taffy+JSON)",
+      "accent": "#38bdf8",
+      "accent2": "#a78bfa",
+      "mint": "#34d399"
+    }
+  },
+  "ambient": {
+    "orbs": [
+      { "x": 240, "y": 430, "radius": 470, "color": "#38bdf8", "alpha": 0.22, "drift_x": 90, "drift_y": 70, "speed": 0.55 },
+      { "x": 850, "y": 1410, "radius": 490, "color": "#a78bfa", "alpha": 0.20, "drift_x": 85, "drift_y": 75, "speed": 0.48 }
+    ],
+    "grid_step": 90,
+    "grid_alpha": 0.045,
+    "particle_count": 26,
+    "seed": 20261219
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 2.15,
+      "fade_out": 0.32,
+      "layers": [
+        { "type": "orbital_rings", "cx": 540, "cy": 940, "r1": 382, "r2": 434, "color1": "#38bdf8", "color2": "#a78bfa", "glow": 0.14 },
+        {
+          "type": "flex_stack",
+          "x": 90, "y": 640, "width": 900, "height": 600,
+          "direction": "column", "align": "center", "justify": "center", "gap": 18,
+          "children": [
+            { "type": "text", "content": "SPRINT 18 · CUSTOM ENGINE POC", "font": "mono", "size": 26, "color": "#38bdf8" },
+            { "type": "text", "content": "VIDEO", "font": "bold", "size": 138, "color": "#f8fafc", "line_height": 1.02 },
+            { "type": "gradient_text", "content": "ENGINE", "font": "bold", "size": 138, "colors": ["#38bdf8", "#a78bfa", "#34d399"], "line_height": 1.02 },
+            {
+              "type": "badge",
+              "padding_x": 34, "padding_y": 16, "radius": 32,
+              "bg": "#0f172a", "bg_alpha": 0.88, "border": "#38bdf8", "border_alpha": 0.58,
+              "enter_start": 0.16, "enter_end": 0.62,
+              "content": "JSON DSL · Taffy Flexbox · Vello GPU",
+              "font": "mono", "size": 24, "color": "#e2e8f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mascot",
+      "start": 2.0,
+      "end": 4.58,
+      "fade_in": 0.30,
+      "fade_out": 0.30,
+      "layers": [
+        {
+          "type": "flex_stack",
+          "x": 90, "y": 400, "width": 900, "height": 220,
+          "direction": "column", "align": "center", "justify": "center", "gap": 14,
+          "children": [
+            { "type": "text", "content": "DECLARATIVE JSON SCENE GRAPH", "font": "mono", "size": 26, "color": "#a78bfa" },
+            { "type": "text", "content": "Zero-Rust AI Authoring", "font": "bold", "size": 64, "color": "#f8fafc" }
+          ]
+        },
+        { "type": "robot_mascot", "cx": 540, "cy": 965, "enter_from_x": -220 },
+        {
+          "type": "flex_stack",
+          "x": 90, "y": 1290, "width": 900, "height": 96,
+          "direction": "row", "align": "center", "justify": "center", "gap": 0,
+          "children": [
+            {
+              "type": "badge",
+              "padding_x": 38, "padding_y": 18, "radius": 24,
+              "bg": "#0f172a", "bg_alpha": 0.88, "border": "#34d399", "border_alpha": 0.62,
+              "content": "Taffy Flexbox · Safe-Zone Linter · 110+ fps",
+              "font": "bold", "size": 28, "color": "#f8fafc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "start": 4.5,
+      "end": 7.58,
+      "fade_in": 0.32,
+      "fade_out": 0.32,
+      "layers": [
+        {
+          "type": "flex_stack",
+          "x": 90, "y": 440, "width": 900, "height": 200,
+          "direction": "column", "align": "center", "justify": "center", "gap": 14,
+          "children": [
+            { "type": "text", "content": "AUTO-LAYOUT PIPELINE DSL", "font": "mono", "size": 26, "color": "#34d399" },
+            { "type": "text", "content": "JSON → Taffy+Vello → MP4", "font": "bold", "size": 60, "color": "#f8fafc" }
+          ]
+        },
+        {
+          "type": "pipeline",
+          "y": 820,
+          "nodes": [
+            { "x": 197, "title": "JSON", "sub": "Scene DSL", "color": "#38bdf8" },
+            { "x": 540, "title": "TAFFY", "sub": "Vello GPU", "color": "#a78bfa" },
+            { "x": 883, "title": "MP4", "sub": "H.264 30fps", "color": "#34d399" }
+          ]
+        },
+        {
+          "type": "metric_card",
+          "x": 92, "y": 982, "width": 896, "height": 266,
+          "kicker": "TARGET BENCHMARK",
+          "target": 1280,
+          "caption": "frames · single portable ~9 MB exe",
+          "bars": [
+            { "height": 110, "color": "#38bdf8" },
+            { "height": 148, "color": "#a78bfa" },
+            { "height": 184, "color": "#34d399" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "endcard",
+      "start": 7.5,
+      "end": 10.0,
+      "fade_in": 0.34,
+      "fade_out": 0.42,
+      "layers": [
+        {
+          "type": "hero_card",
+          "x": 110, "y": 640, "width": 860, "height": 590,
+          "lift": 110,
+          "sheen": true,
+          "kicker": "CUSTOM ENGINE POC READY",
+          "title": "vello-dsl",
+          "subtitle": "JSON Scene DSL · Taffy Flexbox · Vello GPU",
+          "chips": [
+            { "label": "Vello 0.12", "color": "#38bdf8" },
+            { "label": "Taffy 0.17", "color": "#a78bfa" },
+            { "label": "wgpu 30", "color": "#34d399" }
+          ],
+          "footer": "Zero Compile per Video · Safe-Zone Linted · ~2.7s"
+        }
+      ]
+    }
+  ]
+}

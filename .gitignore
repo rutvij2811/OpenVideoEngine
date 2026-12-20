@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+target/
+frames_tmp/
+.hyperframes/
+*.meta
+out/
+*.mp4
+*.wav
+*.png
+!docs/*.png
+.DS_Store
+Thumbs.db

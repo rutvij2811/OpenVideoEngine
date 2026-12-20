@@ -1,0 +1,32 @@
+{
+  "name": "open-video-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "18 benchmarked, open-source programmatic video & animation Agent Skills — Rust/Vello GPU compute, GLSL+Takumi+Skia hybrids, Godot 4, Blender 5.3, Typst, ThorVG Lottie, Taichi CUDA, ManimGX, PixiJS WebGPU, and more.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rutvij2811/OpenVideoEngine.git"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-video",
+    "programmatic-video",
+    "animation",
+    "vello",
+    "wgpu",
+    "skia",
+    "takumi",
+    "typst",
+    "godot",
+    "blender",
+    "manimgx",
+    "taichi",
+    "reels",
+    "shorts"
+  ],
+  "scripts": {
+    "validate": "python validate_skills.py",
+    "list": "node -e \"const fs=require('fs'); console.log(fs.readdirSync('skills').filter(d=>fs.existsSync('skills/'+d+'/SKILL.md')).join('\\n'));\""
+  }
+}

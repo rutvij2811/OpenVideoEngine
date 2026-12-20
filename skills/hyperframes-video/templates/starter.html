@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>videoEngine — HyperFrames Canary v1</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: local("Inter"), url("file:///C:/Windows/Fonts/Inter-Regular-slnt=0.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: local("Inter Bold"), url("file:///C:/Windows/Fonts/Inter-Bold-slnt=0.ttf") format("truetype");
+      font-weight: 600 800;
+    }
+    @font-face {
+      font-family: "Cascadia Mono";
+      src: local("Cascadia Mono"), url("file:///C:/Windows/Fonts/CascadiaMono.ttf") format("truetype");
+      font-weight: 400;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0b1120;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #0b1120 0%, #0d1117 48%, #11162a 100%);
+    }
+
+    /* Ambient orbs & grid */
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    .orb-1 {
+      left: -120px; top: 180px; width: 620px; height: 620px;
+      background: radial-gradient(circle, rgba(56,189,248,0.24) 0%, rgba(56,189,248,0) 70%);
+    }
+    .orb-2 {
+      right: -140px; bottom: 240px; width: 660px; height: 660px;
+      background: radial-gradient(circle, rgba(167,139,250,0.26) 0%, rgba(167,139,250,0) 70%);
+    }
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+      background-size: 90px 90px;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Masthead & footer */
+    .masthead {
+      position: absolute;
+      top: 118px;
+      left: 90px;
+      right: 90px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 24px;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+    }
+    .masthead-left { display: flex; align-items: center; gap: 14px; }
+    .dot-live { width: 14px; height: 14px; border-radius: 999px; background: #34d399; box-shadow: 0 0 12px #34d399; }
+    .beat-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.82);
+      border: 2px solid rgba(56,189,248,0.45);
+      color: #38bdf8;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 180px;
+      left: 90px;
+      right: 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.18);
+      overflow: hidden;
+    }
+    .prog-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399);
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 22px;
+      color: #64748b;
+    }
+
+    /* Scene container inside safe zones */
+    .scene {
+      position: absolute;
+      top: 220px;
+      bottom: 340px;
+      left: 90px;
+      right: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+    }
+
+    /* Beat 1: Title Hook */
+    #beat1 { opacity: 1; }
+    .eyebrow {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 26px;
+      letter-spacing: 0.2em;
+      color: #38bdf8;
+      margin-bottom: 32px;
+    }
+    .hero-word {
+      font-size: 136px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+    }
+    .hero-word.accent {
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .underline-track {
+      width: 580px;
+      height: 12px;
+      margin-top: 38px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.18);
+      overflow: hidden;
+    }
+    .underline-fill {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399);
+    }
+    .badge-chip {
+      margin-top: 44px;
+      padding: 18px 34px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.86);
+      border: 2px solid rgba(167,139,250,0.48);
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      color: #e2e8f0;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Beat 2: Character */
+    .scene-title {
+      font-size: 66px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+    .caption-pill {
+      margin-top: 36px;
+      padding: 20px 34px;
+      border-radius: 20px;
+      background: rgba(15,23,42,0.9);
+      border: 2px solid rgba(52,211,153,0.48);
+      font-size: 32px;
+      font-weight: 600;
+      color: #f8fafc;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Beat 3: Pipeline & Data */
+    .pipeline-wrap {
+      position: relative;
+      width: 900px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pipe-svg {
+      position: absolute;
+      inset: 0;
+      width: 900px;
+      height: 220px;
+      pointer-events: none;
+    }
+    .node-card {
+      position: relative;
+      z-index: 2;
+      width: 214px;
+      height: 156px;
+      border-radius: 28px;
+      background: rgba(17,24,39,0.96);
+      border: 5px solid #38bdf8;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      transform: scale(0.01);
+    }
+    .node-card.n2 { border-color: #a78bfa; }
+    .node-card.n3 { border-color: #34d399; }
+    .node-label { font-size: 32px; font-weight: 800; color: #f8fafc; }
+    .node-sub { font-family: "Cascadia Mono", Consolas, monospace; font-size: 18px; color: #94a3b8; opacity: 0; }
+
+    .metric-card {
+      width: 100%;
+      margin-top: 46px;
+      padding: 36px 42px;
+      border-radius: 28px;
+      background: rgba(15,23,42,0.88);
+      border: 2px solid rgba(56,189,248,0.38);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      backdrop-filter: blur(12px);
+    }
+    .metric-kicker { font-family: "Cascadia Mono", Consolas, monospace; font-size: 24px; color: #94a3b8; margin-bottom: 10px; }
+    .metric-val { font-size: 96px; font-weight: 800; letter-spacing: -0.03em; color: #38bdf8; line-height: 1; font-variant-numeric: tabular-nums; }
+    .metric-unit { font-size: 28px; color: #cbd5e1; margin-top: 10px; }
+    .bars { display: flex; align-items: flex-end; gap: 22px; height: 184px; }
+    .bar {
+      width: 54px;
+      border-radius: 12px 12px 4px 4px;
+      transform-origin: bottom center;
+      transform: scaleY(0.02);
+    }
+    .bar-1 { height: 112px; background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .bar-2 { height: 150px; background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+    .bar-3 { height: 184px; background: linear-gradient(180deg, #34d399, #059669); }
+
+    /* Beat 4: CSS 3D Depth Stack End Card */
+    .card-stage {
+      perspective: 1400px;
+      width: 820px;
+      height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-stack {
+      position: relative;
+      width: 820px;
+      height: 560px;
+      transform-style: preserve-3d;
+    }
+    .stack-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 40px;
+    }
+    .layer-back2 {
+      background: #1e1b4b;
+      border: 2px solid rgba(167,139,250,0.4);
+      transform: translate(36px, 42px) rotate(3deg);
+      opacity: 0.65;
+    }
+    .layer-back1 {
+      background: #0f172a;
+      border: 2px solid rgba(56,189,248,0.45);
+      transform: translate(18px, 21px) rotate(1.5deg);
+      opacity: 0.85;
+    }
+    .hero-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 40px;
+      background: linear-gradient(145deg, rgba(17,28,51,0.96) 0%, rgba(11,18,32,0.98) 100%);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 36px 84px rgba(0,0,0,0.65), 0 0 40px rgba(56,189,248,0.18);
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      overflow: hidden;
+    }
+    .shimmer {
+      position: absolute;
+      top: -140px;
+      left: -320px;
+      width: 180px;
+      height: 900px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(56,189,248,0.18), rgba(255,255,255,0));
+      transform: rotate(18deg);
+    }
+    .end-kicker { font-family: "Cascadia Mono", Consolas, monospace; font-size: 26px; color: #34d399; letter-spacing: 0.18em; }
+    .end-title { font-size: 84px; font-weight: 800; letter-spacing: -0.03em; }
+    .end-sub { font-size: 32px; color: #94a3b8; text-align: center; }
+    .end-pill {
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.16);
+      border: 2px solid #38bdf8;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 24px;
+      color: #38bdf8;
+    }
+    .end-foot { font-family: "Cascadia Mono", Consolas, monospace; font-size: 22px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-duration="10" data-fps="30">
+    <!-- Shared Canary Beat Audio -->
+    <audio id="beats-audio" src="./canary_beats.wav" data-start="0" data-duration="10"></audio>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid"></div>
+    <div id="particles"></div>
+
+    <!-- Masthead -->
+    <div class="masthead">
+      <div class="masthead-left">
+        <span class="dot-live"></span>
+        <span>CANARY v1 · 9:16</span>
+      </div>
+      <div id="beat-pill" class="beat-pill">BEAT 1/4 · 0.00s</div>
+    </div>
+
+    <!-- Beat 1: Title Hook -->
+    <section id="beat1" class="scene">
+      <div id="b1-eyebrow" class="eyebrow">SPRINT 04 · AGENT-NATIVE WEB</div>
+      <div id="b1-w1" class="hero-word">VIDEO</div>
+      <div id="b1-w2" class="hero-word accent">ENGINE</div>
+      <div class="underline-track"><div id="b1-ul" class="underline-fill"></div></div>
+      <div id="b1-badge" class="badge-chip">hyperframes · gsap@3.15.1</div>
+    </section>
+
+    <!-- Beat 2: Character / Rig -->
+    <section id="beat2" class="scene">
+      <div class="eyebrow" style="color:#a78bfa;margin-bottom:16px;">GSAP TIMELINE RIG</div>
+      <div class="scene-title">Pivot-Driven Wave</div>
+      <div id="char-wrap">
+        <svg width="520" height="580" viewBox="0 0 520 580" xmlns="http://www.w3.org/2000/svg">
+          <ellipse id="char-shadow" cx="260" cy="542" rx="118" ry="20" fill="rgba(0,0,0,0.45)" />
+          <g id="char-body">
+            <rect x="210" y="395" width="38" height="128" rx="19" fill="#1e293b" stroke="#38bdf8" stroke-width="4" />
+            <rect x="272" y="395" width="38" height="128" rx="19" fill="#1e293b" stroke="#38bdf8" stroke-width="4" />
+            <rect x="194" y="505" width="60" height="28" rx="14" fill="#38bdf8" />
+            <rect x="266" y="505" width="60" height="28" rx="14" fill="#38bdf8" />
+            <g id="arm-left">
+              <rect x="148" y="255" width="36" height="126" rx="18" fill="#334155" stroke="#64748b" stroke-width="3" />
+              <circle cx="166" cy="388" r="20" fill="#f8fafc" />
+            </g>
+            <rect x="182" y="238" width="156" height="176" rx="44" fill="#0f172a" stroke="#a78bfa" stroke-width="5" />
+            <rect x="220" y="286" width="80" height="44" rx="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="3" />
+            <circle id="core-led" cx="260" cy="308" r="9" fill="#34d399" />
+            <!-- Right waving arm: shoulder -> forearm -> hand -->
+            <g id="arm-upper" transform="translate(334,266)">
+              <rect x="-18" y="-110" width="36" height="124" rx="18" fill="#334155" stroke="#38bdf8" stroke-width="4" />
+              <circle cx="0" cy="0" r="14" fill="#38bdf8" />
+              <g id="arm-fore" transform="translate(0,-104)">
+                <rect x="-16" y="-96" width="32" height="106" rx="16" fill="#334155" stroke="#a78bfa" stroke-width="4" />
+                <circle cx="0" cy="-102" r="24" fill="#f8fafc" stroke="#38bdf8" stroke-width="3" />
+                <circle cx="-12" cy="-120" r="6" fill="#f8fafc" />
+                <circle cx="0" cy="-126" r="6" fill="#f8fafc" />
+                <circle cx="12" cy="-120" r="6" fill="#f8fafc" />
+              </g>
+            </g>
+            <g id="char-head" transform="translate(260,152)">
+              <line x1="0" y1="-72" x2="0" y2="-106" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+              <circle cx="0" cy="-114" r="11" fill="#34d399" />
+              <rect x="-78" y="-74" width="156" height="138" rx="46" fill="#0f172a" stroke="#38bdf8" stroke-width="6" />
+              <rect x="-56" y="-34" width="112" height="58" rx="22" fill="#020617" stroke="#334155" stroke-width="3" />
+              <ellipse id="eye-l" cx="-26" cy="-5" rx="9" ry="9.5" fill="#38bdf8" />
+              <ellipse id="eye-r" cx="26" cy="-5" rx="9" ry="9.5" fill="#38bdf8" />
+              <path d="M -20 34 Q 0 50 20 34" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="b2-cap" class="caption-pill">Shoulder → Elbow → Hand · Breath &amp; Blink</div>
+    </section>
+
+    <!-- Beat 3: Diagram & Data -->
+    <section id="beat3" class="scene">
+      <div class="eyebrow" style="color:#34d399;margin-bottom:14px;">PIPELINE &amp; DATA</div>
+      <div class="scene-title" style="margin-bottom:44px;">Nodes → Edges → Flow</div>
+      <div class="pipeline-wrap">
+        <svg class="pipe-svg" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+          <line x1="214" y1="110" x2="343" y2="110" stroke="rgba(148,163,184,0.22)" stroke-width="6" stroke-dasharray="10 10" />
+          <line x1="557" y1="110" x2="686" y2="110" stroke="rgba(148,163,184,0.22)" stroke-width="6" stroke-dasharray="10 10" />
+          <line id="edge1" x1="214" y1="110" x2="343" y2="110" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="129" stroke-dashoffset="129" />
+          <line id="edge2" x1="557" y1="110" x2="686" y2="110" stroke="#a78bfa" stroke-width="7" stroke-linecap="round" stroke-dasharray="129" stroke-dashoffset="129" />
+          <circle id="packet" cx="214" cy="110" r="12" fill="#f8fafc" stroke="#38bdf8" stroke-width="4" opacity="0" />
+        </svg>
+        <div id="n1" class="node-card n1"><div class="node-label">INPUT</div><div class="node-sub">HTML / CSS</div></div>
+        <div id="n2" class="node-card n2"><div class="node-label">GSAP</div><div class="node-sub">HyperFrames</div></div>
+        <div id="n3" class="node-card n3"><div class="node-label">MP4</div><div class="node-sub">H.264 30fps</div></div>
+      </div>
+
+      <div class="metric-card">
+        <div>
+          <div class="metric-kicker">TARGET BENCHMARK</div>
+          <div id="counter" class="metric-val">0</div>
+          <div class="metric-unit">frames · ops / sec</div>
+        </div>
+        <div class="bars">
+          <div id="bar1" class="bar bar-1"></div>
+          <div id="bar2" class="bar bar-2"></div>
+          <div id="bar3" class="bar bar-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beat 4: CSS 3D Depth & End Card -->
+    <section id="beat4" class="scene">
+      <div class="card-stage">
+        <div id="card-stack" class="card-stack">
+          <div class="stack-layer layer-back2"></div>
+          <div class="stack-layer layer-back1"></div>
+          <div class="hero-card">
+            <div id="shimmer" class="shimmer"></div>
+            <div class="end-kicker">BENCHMARK READY</div>
+            <div class="end-title">HyperFrames</div>
+            <div class="end-sub">HTML + CSS + SVG + GSAP Video Engine</div>
+            <div class="end-pill">hyperframes@0.10.52 · Apache-2.0</div>
+            <div class="end-foot">Agent-Native CLI · Chrome · FFmpeg</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer progress bar -->
+    <div class="footer">
+      <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+      <div class="footer-meta">
+        <span>hyperframes</span>
+        <span id="frame-label">FRAME 001 / 300</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+  <script>
+    // Deterministic PRNG for floating ambient particles
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rng = mulberry32(20261219);
+    const pContainer = document.getElementById("particles");
+    const particles = Array.from({ length: 24 }, (_, i) => {
+      const el = document.createElement("div");
+      el.className = "particle";
+      const r = 2 + rng() * 5;
+      const color = i % 3 === 0 ? "#38bdf8" : i % 3 === 1 ? "#a78bfa" : "#34d399";
+      const x = rng() * 1080;
+      const y = rng() * 1920;
+      el.style.width = `${r * 2}px`;
+      el.style.height = `${r * 2}px`;
+      el.style.background = color;
+      el.style.left = `${x.toFixed(1)}px`;
+      el.style.top = `${y.toFixed(1)}px`;
+      el.style.opacity = "0.22";
+      pContainer.appendChild(el);
+      return { el, x, y, speed: 18 + rng() * 42, phase: rng() * Math.PI * 2 };
+    });
+
+    // Master paused timeline driven deterministically by HyperFrames virtual clock
+    const tl = gsap.timeline({ paused: true });
+    const clock = { t: 0 };
+
+    // Continuous deterministic updater tied strictly to timeline playhead
+    tl.to(clock, {
+      t: 10,
+      duration: 10,
+      ease: "none",
+      onUpdate: () => {
+        const t = clock.t;
+        const beat = t < 2.0 ? 1 : t < 4.5 ? 2 : t < 7.5 ? 3 : 4;
+        document.getElementById("beat-pill").textContent = `BEAT ${beat}/4 · ${t.toFixed(2)}s`;
+        const frame = Math.min(300, Math.floor(t * 30) + 1);
+        document.getElementById("frame-label").textContent = `FRAME ${String(frame).padStart(3, "0")} / 300`;
+
+        // Ambient particles
+        for (const p of particles) {
+          const dy = ((p.y - t * p.speed + 7680) % 1920) - p.y;
+          const dx = Math.sin(t * 0.9 + p.phase) * 24;
+          p.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+          p.el.style.opacity = (0.14 + 0.14 * Math.sin(t * 2.2 + p.phase)).toFixed(3);
+        }
+
+        // Character secondary motion during Beat 2
+        if (t >= 1.9 && t <= 4.7) {
+          const lt = t - 2.0;
+          const breathY = Math.sin(lt * 3.4) * 5;
+          const wave = 52 + Math.sin(lt * 8.5) * 24;
+          const fore = -14 + Math.sin(lt * 8.5 - 0.55) * 26;
+          const tilt = Math.sin(lt * 2.2) * 3.5;
+          const blink = (lt > 0.7 && lt < 0.84) || (lt > 1.85 && lt < 1.98);
+          document.getElementById("char-body").setAttribute("transform", `translate(0, ${breathY.toFixed(2)})`);
+          document.getElementById("arm-upper").setAttribute("transform", `translate(334,266) rotate(${wave.toFixed(2)})`);
+          document.getElementById("arm-fore").setAttribute("transform", `translate(0,-104) rotate(${fore.toFixed(2)})`);
+          document.getElementById("char-head").setAttribute("transform", `translate(260,152) rotate(${tilt.toFixed(2)})`);
+          document.getElementById("eye-l").setAttribute("ry", blink ? "1.8" : "9.5");
+          document.getElementById("eye-r").setAttribute("ry", blink ? "1.8" : "9.5");
+        }
+
+        // Traveling dot across pipeline edge gaps during Beat 3
+        const pkt = document.getElementById("packet");
+        if (t >= 5.35 && t <= 7.55) {
+          const cyc = ((t - 5.35) * 1.1) % 2;
+          const e = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+          const dx = cyc < 1 ? 214 + (343 - 214) * e(cyc) : 557 + (686 - 557) * e(cyc - 1);
+          pkt.setAttribute("cx", dx.toFixed(1));
+          pkt.setAttribute("opacity", "1");
+        } else {
+          pkt.setAttribute("opacity", "0");
+        }
+
+        // Counter eased count-up during Beat 3
+        const ck = Math.max(0, Math.min(1, (t - 4.85) / 1.8));
+        const ce = 1 - Math.pow(1 - ck, 3);
+        document.getElementById("counter").textContent = Math.round(1280 * ce).toLocaleString("en-US");
+      },
+    }, 0);
+
+    // Footer progress bar
+    tl.to("#prog-fill", { scaleX: 1, duration: 10, ease: "none" }, 0);
+
+    // ===== Beat 1: Title Hook (0.0 - 2.0s) =====
+    tl.fromTo("#b1-eyebrow", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.15);
+    tl.fromTo("#b1-w1", { opacity: 0, y: 70, scale: 0.84 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.6)" }, 0.0);
+    tl.fromTo("#b1-w2", { opacity: 0, y: 70, scale: 0.84 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.6)" }, 0.18);
+    tl.to("#b1-ul", { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.35);
+    tl.fromTo("#b1-badge", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.25);
+    tl.to("#beat1", { opacity: 0, duration: 0.28, ease: "power2.inOut" }, 1.82);
+
+    // ===== Beat 2: Character / Rig (2.0 - 4.5s) =====
+    tl.to("#beat2", { opacity: 1, duration: 0.42, ease: "power3.out" }, 2.0);
+    tl.fromTo("#char-wrap", { x: -260 }, { x: 0, duration: 0.55, ease: "back.out(1.25)" }, 2.0);
+    tl.fromTo("#b2-cap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 2.35);
+    tl.to("#beat2", { opacity: 0, duration: 0.32, ease: "power2.inOut" }, 4.25);
+
+    // ===== Beat 3: Diagram & Data (4.5 - 7.5s) =====
+    tl.to("#beat3", { opacity: 1, duration: 0.32, ease: "power3.out" }, 4.5);
+    tl.to("#n1", { scale: 1, duration: 0.42, ease: "back.out(1.65)" }, 4.5);
+    tl.to("#n2", { scale: 1, duration: 0.42, ease: "back.out(1.65)" }, 4.68);
+    tl.to("#n3", { scale: 1, duration: 0.42, ease: "back.out(1.65)" }, 4.86);
+    tl.to("#edge1", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 5.1);
+    tl.to("#edge2", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 5.45);
+    tl.to(".node-sub", { opacity: 1, duration: 0.45, ease: "power2.out" }, 5.55);
+    tl.to("#bar1", { scaleY: 1, duration: 0.65, ease: "back.out(1.15)" }, 5.15);
+    tl.to("#bar2", { scaleY: 1, duration: 0.65, ease: "back.out(1.15)" }, 5.30);
+    tl.to("#bar3", { scaleY: 1, duration: 0.65, ease: "back.out(1.15)" }, 5.45);
+    tl.to("#beat3", { opacity: 0, duration: 0.32, ease: "power2.inOut" }, 7.22);
+
+    // ===== Beat 4: CSS 3D Depth Stack & End Card (7.5 - 10.0s) =====
+    tl.to("#beat4", { opacity: 1, duration: 0.32, ease: "power2.out" }, 7.5);
+    tl.fromTo(
+      "#card-stack",
+      { y: 120, scale: 0.86, rotateX: 16, rotateY: -8 },
+      { y: 0, scale: 1, rotateX: 0, rotateY: 0, duration: 0.85, ease: "back.out(1.4)" },
+      7.5
+    );
+    tl.fromTo("#shimmer", { x: 0 }, { x: 1320, duration: 1.4, ease: "power2.inOut" }, 8.0);
+    tl.to("#beat4", { opacity: 0, duration: 0.42, ease: "power2.inOut" }, 9.55);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+  </script>
+</body>
+</html>

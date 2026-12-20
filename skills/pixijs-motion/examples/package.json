@@ -1,0 +1,17 @@
+{
+  "name": "ve-pixijs-webgpu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 9 canary benchmark using PixiJS v8 (WebGPU/WebGL 2D GPU compositor) + GSAP rendered deterministically via system Chrome + FFmpeg.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "pixi.js": "8.24.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

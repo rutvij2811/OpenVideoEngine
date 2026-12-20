@@ -1,0 +1,14 @@
+{
+  "name": "ve-hybrid-shader-takumi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 15 flagship multi-stack hybrid: ModernGL GLSL shader VFX + Takumi Rust Flexbox cards + @napi-rs/canvas Skia compositor -> FFmpeg.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@takumi-rs/core": "2.23.2"
+  }
+}

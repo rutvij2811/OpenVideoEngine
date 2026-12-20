@@ -1,0 +1,15 @@
+{
+  "name": "ve-hyperframes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 4 canary benchmark using HeyGen HyperFrames (Apache 2.0 HTML/CSS/SVG + GSAP deterministic video renderer).",
+  "scripts": {
+    "render": "npx hyperframes render --output ../../outputs/hyperframes.mp4",
+    "preview": "npx hyperframes preview"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.52"
+  }
+}

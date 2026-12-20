@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Babylon.js 9 WebGPU Canary v1</title>
+  <style>
+    @font-face { font-family: "Inter"; src: local("Inter"); font-weight: 400; }
+    @font-face { font-family: "Inter"; src: local("Inter Bold"); font-weight: 700 800; }
+    @font-face { font-family: "Cascadia Mono"; src: local("Cascadia Mono"); font-weight: 400; }
+    html, body { margin: 0; padding: 0; background: #0b1120; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <script src="/node_modules/babylonjs/babylon.js"></script>
+  <script>
+    const W = 1080;
+    const H = 1920;
+    const FPS = 30;
+
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const range = (t, a, b) => clamp01((t - a) / (b - a));
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+    const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const easeOutBack = (x, s = 1.6) => {
+      const k = clamp01(x) - 1;
+      return 1 + (s + 1) * k * k * k + s * k * k;
+    };
+    const easeOutSpring = (x) => {
+      const t = clamp01(x);
+      return t === 0 || t === 1 ? t : 1 - Math.exp(-7.5 * t) * Math.cos(11 * t);
+    };
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    async function init() {
+      try {
+        await document.fonts.ready;
+        const glCanvas = document.getElementById("gl");
+
+        // Use WebGL2 with preserveDrawingBuffer:true for reliable synchronous ctx.drawImage compositing.
+        // (Note: headless Chrome WebGPUEngine swapchain produced blank synchronous drawImage reads.)
+        let backend = "webgl2";
+        const engine = new BABYLON.Engine(glCanvas, true, { preserveDrawingBuffer: true, stencil: true });
+        engine.setSize(W, H);
+
+        const scene = new BABYLON.Scene(engine);
+        scene.clearColor = new BABYLON.Color4(0.043, 0.067, 0.125, 1.0);
+        scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+        scene.fogDensity = 0.018;
+        scene.fogColor = new BABYLON.Color3(0.043, 0.067, 0.125);
+
+        const camera = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, Math.PI / 2.35, 14, new BABYLON.Vector3(0, 1.0, 0), scene);
+        camera.fov = 0.72;
+
+        // Three-point studio lighting + real shadow map
+        const hemi = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+        hemi.intensity = 0.65;
+        hemi.groundColor = new BABYLON.Color3(0.08, 0.11, 0.22);
+
+        const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.45, -1.0, 0.55), scene);
+        dirLight.position = new BABYLON.Vector3(6, 12, -8);
+        dirLight.intensity = 1.8;
+
+        const rimLight = new BABYLON.PointLight("rim", new BABYLON.Vector3(-5, 4, 5), scene);
+        rimLight.diffuse = new BABYLON.Color3(0.65, 0.55, 0.98);
+        rimLight.intensity = 28;
+
+        const cyanLight = new BABYLON.PointLight("cyan", new BABYLON.Vector3(5, 3, -4), scene);
+        cyanLight.diffuse = new BABYLON.Color3(0.22, 0.74, 0.97);
+        cyanLight.intensity = 24;
+
+        const glow = new BABYLON.GlowLayer("glow", scene, { blurKernelSize: 32 });
+        glow.intensity = 0.28;
+
+        const shadowGen = new BABYLON.ShadowGenerator(1024, dirLight);
+        shadowGen.useBlurExponentialShadowMap = true;
+        shadowGen.blurKernel = 16;
+
+        // Helper PBR material factory
+        const makeMat = (name, hex, metallic = 0.55, roughness = 0.28, emissiveHex = null, emissiveStr = 0) => {
+          const m = new BABYLON.PBRMaterial(name, scene);
+          m.albedoColor = BABYLON.Color3.FromHexString(hex);
+          m.metallic = metallic;
+          m.roughness = roughness;
+          if (emissiveHex) {
+            m.emissiveColor = BABYLON.Color3.FromHexString(emissiveHex).scale(emissiveStr);
+          }
+          return m;
+        };
+
+        const matCyan = makeMat("cyan", "#38bdf8", 0.35, 0.24, "#38bdf8", 0.55);
+        const matViolet = makeMat("violet", "#a78bfa", 0.35, 0.25, "#a78bfa", 0.50);
+        const matGreen = makeMat("green", "#34d399", 0.3, 0.24, "#34d399", 0.60);
+        const matBody = makeMat("body", "#1e293b", 0.72, 0.25, "#0f172a", 0.2);
+        const matLimb = makeMat("limb", "#334155", 0.65, 0.32);
+        const matVisor = makeMat("visor", "#020617", 0.9, 0.1);
+        const matWhite = makeMat("white", "#f8fafc", 0.15, 0.35, "#cbd5e1", 0.25);
+
+        // Studio floor receiving real shadows
+        const floor = BABYLON.MeshBuilder.CreateGround("floor", { width: 32, height: 32 }, scene);
+        const floorMat = makeMat("floorMat", "#0f172a", 0.35, 0.55);
+        floor.material = floorMat;
+        floor.position.y = -0.02;
+        floor.receiveShadows = true;
+
+        // Ambient 3D grid lines on floor
+        const gridLines = [];
+        for (let i = -12; i <= 12; i += 2) {
+          gridLines.push([new BABYLON.Vector3(i, 0, -12), new BABYLON.Vector3(i, 0, 12)]);
+          gridLines.push([new BABYLON.Vector3(-12, 0, i), new BABYLON.Vector3(12, 0, i)]);
+        }
+        const gridSys = BABYLON.MeshBuilder.CreateLineSystem("grid", { lines: gridLines }, scene);
+        gridSys.color = new BABYLON.Color3(0.32, 0.45, 0.65);
+        gridSys.alpha = 0.22;
+
+        // 3D floating ambient particles
+        const rng = mulberry32(20261219);
+        const pMeshes = Array.from({ length: 34 }, (_, i) => {
+          const s = BABYLON.MeshBuilder.CreateSphere(`p${i}`, { diameter: 0.12 + rng() * 0.16, segments: 8 }, scene);
+          s.material = i % 3 === 0 ? matCyan : i % 3 === 1 ? matViolet : matGreen;
+          const x = (rng() - 0.5) * 10;
+          const y = rng() * 7;
+          const z = (rng() - 0.5) * 10;
+          s.position.set(x, y, z);
+          return { s, x, y, z, speed: 0.35 + rng() * 0.7, phase: rng() * Math.PI * 2 };
+        });
+
+        // ===== BEAT 1 GROUP: Orbiting 3D Halo & Crystal Cubes =====
+        const g1 = new BABYLON.TransformNode("g1", scene);
+        const torus1 = BABYLON.MeshBuilder.CreateTorus("tor1", { diameter: 5.2, thickness: 0.14, tessellation: 64 }, scene);
+        torus1.material = matCyan;
+        torus1.position.y = 1.6;
+        torus1.parent = g1;
+
+        const torus2 = BABYLON.MeshBuilder.CreateTorus("tor2", { diameter: 4.1, thickness: 0.1, tessellation: 64 }, scene);
+        torus2.material = matViolet;
+        torus2.position.y = 1.6;
+        torus2.parent = g1;
+
+        const knot = BABYLON.MeshBuilder.CreateTorusKnot("knot", { radius: 0.9, tube: 0.22, radialSegments: 96, tubularSegments: 16 }, scene);
+        knot.material = makeMat("knotMat", "#38bdf8", 0.85, 0.15, "#38bdf8", 0.45);
+        knot.position.y = 1.6;
+        knot.parent = g1;
+        shadowGen.addShadowCaster(knot);
+
+        const cubes = Array.from({ length: 6 }, (_, i) => {
+          const b = BABYLON.MeshBuilder.CreateBox(`cb${i}`, { size: 0.45 }, scene);
+          b.material = i % 2 === 0 ? matGreen : matViolet;
+          b.parent = g1;
+          shadowGen.addShadowCaster(b);
+          return b;
+        });
+
+        // ===== BEAT 2 GROUP: Articulated 3D Waving Robot =====
+        const g2 = new BABYLON.TransformNode("g2", scene);
+        const robotRoot = new BABYLON.TransformNode("robot", scene);
+        robotRoot.parent = g2;
+
+        const rLegL = BABYLON.MeshBuilder.CreateCapsule("legL", { height: 1.2, radius: 0.2 }, scene);
+        rLegL.material = matLimb; rLegL.position.set(-0.34, 0.65, 0); rLegL.parent = robotRoot;
+        const rLegR = rLegL.clone("legR"); rLegR.position.x = 0.34;
+        const rShoeL = BABYLON.MeshBuilder.CreateBox("shoeL", { width: 0.46, height: 0.22, depth: 0.65 }, scene);
+        rShoeL.material = matCyan; rShoeL.position.set(-0.34, 0.12, -0.08); rShoeL.parent = robotRoot;
+        const rShoeR = rShoeL.clone("shoeR"); rShoeR.position.x = 0.34;
+
+        const torsoNode = new BABYLON.TransformNode("torsoNode", scene);
+        torsoNode.position.y = 1.3;
+        torsoNode.parent = robotRoot;
+
+        const rTorso = BABYLON.MeshBuilder.CreateBox("torso", { width: 1.45, height: 1.55, depth: 0.88 }, scene);
+        rTorso.material = matBody; rTorso.position.y = 0.72; rTorso.parent = torsoNode;
+        const rCore = BABYLON.MeshBuilder.CreateSphere("core", { diameter: 0.34 }, scene);
+        rCore.material = matGreen; rCore.position.set(0, 0.82, -0.45); rCore.parent = torsoNode;
+
+        // Left resting arm
+        const lArmPivot = new BABYLON.TransformNode("lArmP", scene);
+        lArmPivot.position.set(-0.92, 1.32, 0);
+        lArmPivot.parent = torsoNode;
+        const lArm = BABYLON.MeshBuilder.CreateCapsule("lArm", { height: 1.2, radius: 0.16 }, scene);
+        lArm.material = matLimb; lArm.position.y = -0.5; lArm.parent = lArmPivot;
+        const lHand = BABYLON.MeshBuilder.CreateSphere("lHand", { diameter: 0.34 }, scene);
+        lHand.material = matWhite; lHand.position.y = -1.12; lHand.parent = lArmPivot;
+
+        // Right waving arm: shoulder -> elbow -> hand hierarchy
+        const rShPivot = new BABYLON.TransformNode("rShP", scene);
+        rShPivot.position.set(0.92, 1.32, 0);
+        rShPivot.parent = torsoNode;
+        const rJoint = BABYLON.MeshBuilder.CreateSphere("rJoint", { diameter: 0.3 }, scene);
+        rJoint.material = matCyan; rJoint.parent = rShPivot;
+        const rUpper = BABYLON.MeshBuilder.CreateCapsule("rUpper", { height: 1.05, radius: 0.16 }, scene);
+        rUpper.material = matLimb; rUpper.position.y = 0.45; rUpper.parent = rShPivot;
+
+        const rElbPivot = new BABYLON.TransformNode("rElbP", scene);
+        rElbPivot.position.set(0, 0.96, 0);
+        rElbPivot.parent = rShPivot;
+        const rFore = BABYLON.MeshBuilder.CreateCapsule("rFore", { height: 0.95, radius: 0.145 }, scene);
+        rFore.material = matViolet; rFore.position.y = 0.45; rFore.parent = rElbPivot;
+        const rHand = BABYLON.MeshBuilder.CreateSphere("rHand", { diameter: 0.38 }, scene);
+        rHand.material = matWhite; rHand.position.y = 0.98; rHand.parent = rElbPivot;
+
+        // Head
+        const headPivot = new BABYLON.TransformNode("headP", scene);
+        headPivot.position.set(0, 1.66, 0);
+        headPivot.parent = torsoNode;
+        const rHead = BABYLON.MeshBuilder.CreateBox("head", { width: 1.48, height: 1.15, depth: 1.02 }, scene);
+        rHead.material = matBody; rHead.position.y = 0.56; rHead.parent = headPivot;
+        const rVisor = BABYLON.MeshBuilder.CreateBox("visor", { width: 1.12, height: 0.52, depth: 0.14 }, scene);
+        rVisor.material = matVisor; rVisor.position.set(0, 0.62, -0.5); rVisor.parent = headPivot;
+        const rEyeL = BABYLON.MeshBuilder.CreateSphere("eyeL", { diameter: 0.22 }, scene);
+        rEyeL.material = matCyan; rEyeL.position.set(-0.28, 0.62, -0.58); rEyeL.parent = headPivot;
+        const rEyeR = rEyeL.clone("eyeR"); rEyeR.position.x = 0.28;
+        const rAnt = BABYLON.MeshBuilder.CreateCylinder("ant", { height: 0.45, diameter: 0.08 }, scene);
+        rAnt.material = matCyan; rAnt.position.y = 1.32; rAnt.parent = headPivot;
+        const rAntTip = BABYLON.MeshBuilder.CreateSphere("antTip", { diameter: 0.24 }, scene);
+        rAntTip.material = matGreen; rAntTip.position.y = 1.6; rAntTip.parent = headPivot;
+
+        [rLegL, rLegR, rShoeL, rShoeR, rTorso, lArm, lHand, rUpper, rFore, rHand, rHead].forEach((m) => shadowGen.addShadowCaster(m));
+
+        // ===== BEAT 3 GROUP: 3D Isometric Pipeline + Extruded Bars =====
+        const g3 = new BABYLON.TransformNode("g3", scene);
+        const nodeBlocks = [
+          { x: -2.8, mat: matCyan, name: "n1" },
+          { x: 0.0, mat: matViolet, name: "n2" },
+          { x: 2.8, mat: matGreen, name: "n3" },
+        ].map((spec) => {
+          const b = BABYLON.MeshBuilder.CreateBox(spec.name, { width: 1.75, height: 1.25, depth: 1.35 }, scene);
+          b.material = matBody;
+          b.position.set(spec.x, 2.25, 0);
+          b.parent = g3;
+          const cap = BABYLON.MeshBuilder.CreateBox(`${spec.name}Cap`, { width: 1.82, height: 0.14, depth: 1.42 }, scene);
+          cap.material = spec.mat;
+          cap.position.set(spec.x, 2.94, 0);
+          cap.parent = g3;
+          shadowGen.addShadowCaster(b);
+          return { b, cap };
+        });
+
+        const pipe1 = BABYLON.MeshBuilder.CreateCylinder("pipe1", { height: 1.05, diameter: 0.14 }, scene);
+        pipe1.material = matCyan; pipe1.rotation.z = Math.PI / 2; pipe1.position.set(-1.4, 2.25, 0); pipe1.parent = g3;
+        const pipe2 = BABYLON.MeshBuilder.CreateCylinder("pipe2", { height: 1.05, diameter: 0.14 }, scene);
+        pipe2.material = matViolet; pipe2.rotation.z = Math.PI / 2; pipe2.position.set(1.4, 2.25, 0); pipe2.parent = g3;
+
+        const pkt = BABYLON.MeshBuilder.CreateSphere("pkt", { diameter: 0.34 }, scene);
+        pkt.material = matWhite; pkt.position.set(-2.0, 2.25, -0.15); pkt.parent = g3;
+
+        const bars3D = [
+          { x: -1.1, maxH: 1.35, mat: matCyan },
+          { x: 0.0, maxH: 1.9, mat: matViolet },
+          { x: 1.1, maxH: 2.45, mat: matGreen },
+        ].map((spec, i) => {
+          const bar = BABYLON.MeshBuilder.CreateBox(`bar3d${i}`, { width: 0.68, height: 1.0, depth: 0.68 }, scene);
+          bar.material = spec.mat;
+          bar.position.set(spec.x, 0.05, 1.35);
+          bar.parent = g3;
+          shadowGen.addShadowCaster(bar);
+          return { bar, maxH: spec.maxH };
+        });
+
+        // ===== BEAT 4 GROUP: Floating Layered 3D Glass Slab Stack =====
+        const g4 = new BABYLON.TransformNode("g4", scene);
+        const slabSpecs = [
+          { z: 0.95, y: 1.5, mat: makeMat("sl2", "#1e1b4b", 0.5, 0.35, "#a78bfa", 0.14) },
+          { z: 0.45, y: 1.7, mat: makeMat("sl1", "#0f172a", 0.6, 0.32, "#38bdf8", 0.12) },
+          { z: -0.05, y: 1.9, mat: makeMat("sl0", "#0b1222", 0.72, 0.28, "#0f1f3d", 0.08) },
+        ];
+        const slabs = slabSpecs.map((s, i) => {
+          const mesh = BABYLON.MeshBuilder.CreateBox(`slab${i}`, { width: 5.2, height: 3.1, depth: 0.22 }, scene);
+          mesh.material = s.mat;
+          mesh.position.set(0, s.y, s.z);
+          mesh.parent = g4;
+          shadowGen.addShadowCaster(mesh);
+          return mesh;
+        });
+        // Glowing cyan rim frame around front slab
+        const rimFrame = BABYLON.MeshBuilder.CreateBox("rimFrame", { width: 5.36, height: 3.26, depth: 0.12 }, scene);
+        rimFrame.material = matCyan;
+        rimFrame.position.set(0, 0, 0.06);
+        rimFrame.parent = slabs[2];
+
+        // Offscreen composite canvas (3D WebGL/WebGPU + crisp 2D HUD text)
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = W;
+        outCanvas.height = H;
+        const ctx = outCanvas.getContext("2d");
+
+        function drawHud(t, frame) {
+          // Masthead
+          const beatIdx = t < 2.0 ? 1 : t < 4.5 ? 2 : t < 7.5 ? 3 : 4;
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath(); ctx.arc(98, 138, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "400 24px 'Cascadia Mono'";
+          ctx.fillStyle = "#94a3b8";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("CANARY v1 · 9:16", 118, 138);
+
+          const chip = `BEAT ${beatIdx}/4 · ${t.toFixed(2)}s`;
+          const cw = ctx.measureText(chip).width + 38;
+          roundRect(ctx, W - 90 - cw, 114, cw, 48, 24);
+          ctx.fillStyle = "rgba(15,23,42,0.82)"; ctx.fill();
+          ctx.strokeStyle = "rgba(56,189,248,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#38bdf8"; ctx.textAlign = "center";
+          ctx.fillText(chip, W - 90 - cw / 2, 138);
+
+          // Footer
+          const bw = W - 180, by = H - 220;
+          roundRect(ctx, 90, by, bw, 8, 4);
+          ctx.fillStyle = "rgba(148,163,184,0.22)"; ctx.fill();
+          const prog = frame / 299;
+          if (prog > 0) {
+            const pg = ctx.createLinearGradient(90, 0, 90 + bw, 0);
+            pg.addColorStop(0, "#38bdf8"); pg.addColorStop(0.55, "#a78bfa"); pg.addColorStop(1, "#34d399");
+            roundRect(ctx, 90, by, Math.max(8, bw * prog), 8, 4);
+            ctx.fillStyle = pg; ctx.fill();
+          }
+          ctx.font = "400 22px 'Cascadia Mono'"; ctx.fillStyle = "#64748b";
+          ctx.textAlign = "left"; ctx.fillText("babylonjs-webgpu", 90, by + 34);
+          ctx.textAlign = "right"; ctx.fillText(`FRAME ${String(frame + 1).padStart(3, "0")} / 300`, W - 90, by + 34);
+
+          ctx.textAlign = "center";
+          if (t < 2.15) {
+            const op = 1 - easeInOutCubic(range(t, 1.82, 2.08));
+            const badge = easeOutCubic(range(t, 0.22, 0.72));
+            const w1 = easeOutSpring(range(t, 0.0, 0.65));
+            const w2 = easeOutSpring(range(t, 0.18, 0.85));
+            ctx.save(); ctx.globalAlpha = op;
+            ctx.font = "400 26px 'Cascadia Mono'"; ctx.fillStyle = "#38bdf8";
+            ctx.fillText(`SPRINT 10 · BABYLON.JS 9 (${backend.toUpperCase()})`, W / 2, 340);
+            ctx.font = "700 128px 'Inter'";
+            ctx.fillStyle = "#f8fafc"; ctx.fillText("VIDEO", W / 2, 465 + lerp(55, 0, w1));
+            ctx.fillStyle = "#38bdf8"; ctx.fillText("ENGINE", W / 2, 595 + lerp(55, 0, w2));
+            ctx.globalAlpha = op * badge;
+            roundRect(ctx, W / 2 - 330, 1410, 660, 74, 18);
+            ctx.fillStyle = "rgba(15,23,42,0.86)"; ctx.fill();
+            ctx.strokeStyle = "rgba(167,139,250,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = "400 25px 'Cascadia Mono'"; ctx.fillStyle = "#e2e8f0";
+            ctx.fillText(`babylonjs@9.40.0 · True 3D ${backend.toUpperCase()}`, W / 2, 1447);
+            ctx.restore();
+          }
+          if (t >= 1.98 && t < 4.58) {
+            const op = Math.min(easeOutCubic(range(t, 2.0, 2.45)), 1 - easeInOutCubic(range(t, 4.25, 4.55)));
+            ctx.save(); ctx.globalAlpha = op;
+            ctx.font = "400 26px 'Cascadia Mono'"; ctx.fillStyle = "#a78bfa";
+            ctx.fillText("TRUE 3D PBR + CAST SHADOWS", W / 2, 340);
+            ctx.font = "700 66px 'Inter'"; ctx.fillStyle = "#f8fafc";
+            ctx.fillText("Orbiting 3D Robot Wave", W / 2, 420);
+            roundRect(ctx, 130, 1410, W - 260, 74, 20);
+            ctx.fillStyle = "rgba(15,23,42,0.9)"; ctx.fill();
+            ctx.strokeStyle = "rgba(52,211,153,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = "600 30px 'Inter'"; ctx.fillStyle = "#f8fafc";
+            ctx.fillText("Shoulder → Elbow → Hand · Real Floor Shadow", W / 2, 1447);
+            ctx.restore();
+          }
+          if (t >= 4.48 && t < 7.58) {
+            const op = Math.min(easeOutCubic(range(t, 4.5, 4.82)), 1 - easeInOutCubic(range(t, 7.22, 7.55)));
+            ctx.save(); ctx.globalAlpha = op;
+            ctx.font = "400 26px 'Cascadia Mono'"; ctx.fillStyle = "#34d399";
+            ctx.fillText("3D ISOMETRIC PIPELINE", W / 2, 340);
+            ctx.font = "700 66px 'Inter'"; ctx.fillStyle = "#f8fafc";
+            ctx.fillText("Blocks → Pipes → Bars", W / 2, 420);
+
+            // Clean bottom metric badge
+            roundRect(ctx, 150, 1360, W - 300, 155, 24);
+            ctx.fillStyle = "rgba(15,23,42,0.86)"; ctx.fill();
+            ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = "400 22px 'Cascadia Mono'"; ctx.fillStyle = "#94a3b8";
+            ctx.fillText("INPUT → BABYLON → MP4", W / 2, 1404);
+            const cnt = Math.round(1280 * easeOutCubic(range(t, 4.85, 6.65))).toLocaleString("en-US");
+            ctx.font = "700 72px 'Inter'"; ctx.fillStyle = "#38bdf8";
+            ctx.fillText(`${cnt} ops/s`, W / 2, 1466);
+            ctx.restore();
+          }
+          if (t >= 7.48) {
+            const fade = t < 9.55 ? 1 : 1 - easeInOutCubic(range(t, 9.55, 9.98));
+            const op = clamp01(range(t, 7.5, 7.82)) * fade;
+            ctx.save(); ctx.globalAlpha = op;
+            ctx.font = "400 26px 'Cascadia Mono'"; ctx.fillStyle = "#34d399";
+            ctx.fillText("BENCHMARK READY", W / 2, 810);
+            ctx.font = "700 84px 'Inter'"; ctx.fillStyle = "#f8fafc";
+            ctx.fillText("Babylon.js 9", W / 2, 910);
+            ctx.font = "400 30px 'Inter'"; ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(`True 3D PBR · Shadows · Glow (${backend.toUpperCase()})`, W / 2, 995);
+            roundRect(ctx, W / 2 - 260, 1045, 520, 60, 30);
+            ctx.fillStyle = "rgba(56,189,248,0.18)"; ctx.fill();
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.font = "400 24px 'Cascadia Mono'"; ctx.fillStyle = "#38bdf8";
+            ctx.fillText("babylonjs@9.40.0 · Apache-2.0", W / 2, 1075);
+            ctx.restore();
+          }
+        }
+
+        window.__backend = backend;
+        window.__renderFrame = async (frame, receiverUrl) => {
+          const t = frame / FPS;
+
+          // Particles
+          for (const p of pMeshes) {
+            p.s.position.y = (p.y + t * p.speed) % 7.5;
+            p.s.position.x = p.x + Math.sin(t * 0.9 + p.phase) * 0.35;
+          }
+
+          g1.setEnabled(t < 2.15);
+          g2.setEnabled(t >= 1.98 && t < 4.58);
+          g3.setEnabled(t >= 4.48 && t < 7.58);
+          g4.setEnabled(t >= 7.48);
+
+          if (t < 2.15) {
+            camera.alpha = -Math.PI / 2 + Math.sin(t * 0.9) * 0.25;
+            camera.beta = Math.PI / 2.25;
+            camera.radius = lerp(19.5, 16.5, easeOutCubic(range(t, 0, 1.5)));
+            camera.target.set(0, 2.3, 0);
+            torus1.rotation.x = t * 1.1; torus1.rotation.y = t * 0.8;
+            torus2.rotation.x = -t * 1.4; torus2.rotation.z = t * 1.0;
+            knot.rotation.x = t * 1.2; knot.rotation.y = t * 1.5;
+            cubes.forEach((b, i) => {
+              const a = (i / 6) * Math.PI * 2 + t * 1.25;
+              b.position.set(Math.cos(a) * 2.7, 1.6 + Math.sin(t * 2 + i) * 0.5, Math.sin(a) * 2.2);
+              b.rotation.set(t + i, t * 1.3, 0);
+            });
+          } else if (t < 4.58) {
+            const lt = t - 2.0;
+            camera.alpha = -Math.PI / 2 + lerp(-0.52, 0.42, easeInOutCubic(lt / 2.5));
+            camera.beta = Math.PI / 2.38;
+            camera.radius = 15.8;
+            camera.target.set(0, 2.25, 0);
+
+            robotRoot.position.x = lerp(-2.6, 0, easeOutBack(range(t, 2.0, 2.55), 1.25));
+            torsoNode.position.y = 1.3 + Math.sin(lt * 3.4) * 0.05;
+            lArmPivot.rotation.z = -0.18 - Math.sin(lt * 3.4) * 0.05;
+            rShPivot.rotation.z = -(0.85 + Math.sin(lt * 8.5) * 0.32);
+            rElbPivot.rotation.z = 0.25 - Math.sin(lt * 8.5 - 0.55) * 0.35;
+            headPivot.rotation.z = Math.sin(lt * 2.2) * 0.07;
+            const blink = (lt > 0.7 && lt < 0.84) || (lt > 1.85 && lt < 1.98);
+            rEyeL.scaling.y = blink ? 0.15 : 1;
+            rEyeR.scaling.y = blink ? 0.15 : 1;
+          } else if (t < 7.58) {
+            const lt = t - 4.5;
+            camera.alpha = -Math.PI / 2 + 0.42 - lt * 0.16;
+            camera.beta = Math.PI / 2.85;
+            camera.radius = 20.5;
+            camera.target.set(0, 1.8, 0.25);
+
+            nodeBlocks.forEach((n, i) => {
+              const sc = Math.max(0.01, easeOutBack(range(t, 4.5 + i * 0.18, 4.95 + i * 0.18)));
+              n.b.scaling.set(sc, sc, sc);
+              n.cap.scaling.set(sc, sc, sc);
+            });
+            pipe1.scaling.y = Math.max(0.001, easeInOutCubic(range(t, 5.1, 5.65)));
+            pipe2.scaling.y = Math.max(0.001, easeInOutCubic(range(t, 5.45, 6.0)));
+            if (t >= 5.35) {
+              pkt.setEnabled(true);
+              const cyc = ((t - 5.35) * 1.1) % 2;
+              pkt.position.x = cyc < 1 ? lerp(-2.0, -0.85, easeInOutCubic(cyc)) : lerp(0.85, 2.0, easeInOutCubic(cyc - 1));
+            } else {
+              pkt.setEnabled(false);
+            }
+            bars3D.forEach((b, i) => {
+              const h = Math.max(0.04, b.maxH * easeOutBack(range(t, 5.15 + i * 0.15, 5.85 + i * 0.15), 1.15));
+              b.bar.scaling.y = h;
+              b.bar.position.y = h / 2;
+            });
+          } else {
+            const lt = t - 7.5;
+            const b4In = easeOutSpring(range(t, 7.5, 8.35));
+            camera.alpha = -Math.PI / 2 + Math.sin(lt * 0.65) * 0.18;
+            camera.beta = Math.PI / 2.25;
+            camera.radius = lerp(18.5, 16.0, b4In);
+            camera.target.set(0, 1.85, 0);
+            slabs.forEach((s, i) => {
+              s.position.y = (1.5 + i * 0.2) + lerp(-2.2, 0, b4In);
+              s.rotation.y = Math.sin(lt * 0.7) * 0.10;
+              s.rotation.x = Math.cos(lt * 0.5) * 0.05;
+            });
+          }
+
+          scene.render();
+
+          // Clear previous frame and composite 3D WebGL2 + crisp 2D HUD
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#0b1120";
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(glCanvas, 0, 0);
+          drawHud(t, frame);
+
+          const blob = await new Promise((res, rej) => {
+            outCanvas.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png");
+          });
+          const resp = await fetch(`${receiverUrl}/frame/${frame}`, {
+            method: "POST",
+            headers: { "Content-Type": "image/png" },
+            body: blob,
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        };
+        window.__ready = true;
+      } catch (err) {
+        window.__error = err && (err.stack || err.message || String(err));
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

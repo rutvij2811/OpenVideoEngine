@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PixiJS v8 WebGPU Canary v1</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: local("Inter");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: local("Inter Bold");
+      font-weight: 700 800;
+    }
+    @font-face {
+      font-family: "Cascadia Mono";
+      src: local("Cascadia Mono");
+      font-weight: 400;
+    }
+    html, body { margin: 0; padding: 0; background: #0b1120; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <script src="/node_modules/pixi.js/dist/pixi.min.js"></script>
+  <script src="/node_modules/gsap/dist/gsap.min.js"></script>
+  <script>
+    const W = 1080;
+    const H = 1920;
+    const FPS = 30;
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const range = (t, a, b) => clamp01((t - a) / (b - a));
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+    const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const easeOutBack = (x, s = 1.6) => {
+      const k = clamp01(x) - 1;
+      return 1 + (s + 1) * k * k * k + s * k * k;
+    };
+    const easeOutSpring = (x) => {
+      const t = clamp01(x);
+      return t === 0 || t === 1 ? t : 1 - Math.exp(-7.5 * t) * Math.cos(11 * t);
+    };
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    async function init() {
+      try {
+        await document.fonts.ready;
+        const app = new PIXI.Application();
+        await app.init({
+          width: W,
+          height: H,
+          background: 0x0b1120,
+          antialias: true,
+          preference: "webgpu",
+          preserveDrawingBuffer: true,
+          autoStart: false,
+          sharedTicker: false,
+        });
+        document.body.appendChild(app.canvas);
+        const rendererType = app.renderer?.name || String(app.renderer?.type || "unknown");
+
+        const { Container, Graphics, Text, TextStyle, BlurFilter, FillGradient } = PIXI;
+        const stage = app.stage;
+
+        // ---------- Ambient GPU Glow Orbs + Grid ----------
+        const bgGrad = new FillGradient({
+          type: "linear",
+          start: { x: 0, y: 0 },
+          end: { x: 0.45, y: 1 },
+          colorStops: [
+            { offset: 0, color: 0x0b1120 },
+            { offset: 0.5, color: 0x0d1117 },
+            { offset: 1, color: 0x11162a },
+          ],
+          textureSpace: "local",
+        });
+        const bg = new Graphics().rect(0, 0, W, H).fill(bgGrad);
+        stage.addChild(bg);
+
+        // GPU-blurred soft orbs (Pixi's superpower!)
+        const orbs = new Container();
+        const orb1 = new Graphics().circle(170, 470, 260).fill({ color: 0x38bdf8, alpha: 0.28 });
+        const orb2 = new Graphics().circle(920, 1380, 290).fill({ color: 0xa78bfa, alpha: 0.30 });
+        orbs.addChild(orb1, orb2);
+        orbs.filters = [new BlurFilter({ strength: 70, quality: 3 })];
+        stage.addChild(orbs);
+
+        const grid = new Graphics();
+        for (let x = 0; x <= W; x += 90) grid.moveTo(x, 0).lineTo(x, H);
+        for (let y = 0; y <= H; y += 90) grid.moveTo(0, y).lineTo(W, y);
+        grid.stroke({ color: 0x94a3b8, width: 1, alpha: 0.065 });
+        stage.addChild(grid);
+
+        // High-density deterministic GPU particle field (80 glowing particles!)
+        const rng = mulberry32(20261219);
+        const particlesContainer = new Container();
+        const pList = Array.from({ length: 80 }, (_, i) => {
+          const r = 2 + rng() * 5.5;
+          const color = i % 3 === 0 ? 0x38bdf8 : i % 3 === 1 ? 0xa78bfa : 0x34d399;
+          const g = new Graphics().circle(0, 0, r).fill(color);
+          const x = rng() * W;
+          const y = rng() * H;
+          g.position.set(x, y);
+          particlesContainer.addChild(g);
+          return { g, x, y, speed: 22 + rng() * 75, phase: rng() * Math.PI * 2, baseA: 0.14 + rng() * 0.22 };
+        });
+        stage.addChild(particlesContainer);
+
+        // Helper for crisp text
+        const makeText = (str, opts) => {
+          const t = new Text({
+            text: str,
+            style: new TextStyle({
+              fontFamily: opts.mono ? "Cascadia Mono" : "Inter",
+              fontSize: opts.size || 28,
+              fontWeight: String(opts.weight || 400),
+              fill: opts.fill || 0xf8fafc,
+              letterSpacing: opts.ls || 0,
+            }),
+          });
+          t.anchor.set(opts.ax ?? 0.5, opts.ay ?? 0.5);
+          return t;
+        };
+
+        // ---------- Masthead & Footer ----------
+        const mast = new Container();
+        const liveDot = new Graphics().circle(98, 138, 7).fill(0x34d399);
+        liveDot.filters = [new BlurFilter({ strength: 4, quality: 2 })];
+        const liveDotCore = new Graphics().circle(98, 138, 6).fill(0x34d399);
+        const mastTxt = makeText("CANARY v1 · 9:16", { mono: true, size: 24, fill: 0x94a3b8, ax: 0 });
+        mastTxt.position.set(118, 138);
+        const pillBg = new Graphics().roundRect(W - 90 - 280, 114, 280, 48, 24).fill({ color: 0x0f172a, alpha: 0.85 }).stroke({ color: 0x38bdf8, width: 2, alpha: 0.5 });
+        const beatLbl = makeText("BEAT 1/4 · 0.00s", { mono: true, size: 22, fill: 0x38bdf8 });
+        beatLbl.position.set(W - 90 - 140, 138);
+        mast.addChild(liveDot, liveDotCore, mastTxt, pillBg, beatLbl);
+        stage.addChild(mast);
+
+        const barW = W - 180;
+        const barY = H - 220;
+        const progTrack = new Graphics().roundRect(90, barY, barW, 8, 4).fill({ color: 0x94a3b8, alpha: 0.2 });
+        const progGrad = new FillGradient({
+          type: "linear",
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 0 },
+          colorStops: [
+            { offset: 0, color: 0x38bdf8 },
+            { offset: 0.55, color: 0xa78bfa },
+            { offset: 1, color: 0x34d399 },
+          ],
+          textureSpace: "local",
+        });
+        const progFill = new Graphics().roundRect(0, 0, barW, 8, 4).fill(progGrad);
+        progFill.position.set(90, barY);
+        const footL = makeText("pixijs-webgpu", { mono: true, size: 22, fill: 0x64748b, ax: 0 });
+        footL.position.set(90, barY + 34);
+        const frameLbl = makeText("FRAME 001 / 300", { mono: true, size: 22, fill: 0x64748b, ax: 1 });
+        frameLbl.position.set(W - 90, barY + 34);
+        stage.addChild(progTrack, progFill, footL, frameLbl);
+
+        // ---------- BEAT 1: Title Hook ----------
+        const b1 = new Container();
+        const b1Eye = makeText("SPRINT 09 · PIXIJS v8 GPU", { mono: true, size: 26, fill: 0x38bdf8, ls: 4 });
+        b1Eye.position.set(W / 2, 700);
+        const b1W1 = makeText("VIDEO", { size: 136, weight: 800, fill: 0xf8fafc, ls: -4 });
+        b1W1.position.set(W / 2, 828);
+        const engGrad = new FillGradient({
+          type: "linear",
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 0 },
+          colorStops: [
+            { offset: 0, color: 0x38bdf8 },
+            { offset: 1, color: 0xa78bfa },
+          ],
+          textureSpace: "local",
+        });
+        const b1W2 = new Text({
+          text: "ENGINE",
+          style: new TextStyle({
+            fontFamily: "Inter",
+            fontSize: 136,
+            fontWeight: "800",
+            fill: engGrad,
+            letterSpacing: -4,
+          }),
+        });
+        b1W2.anchor.set(0.5);
+        b1W2.position.set(W / 2, 962);
+
+        const ulTrack = new Graphics().roundRect(W / 2 - 290, 1068, 580, 12, 6).fill({ color: 0x94a3b8, alpha: 0.2 });
+        const ulFill = new Graphics().roundRect(0, 0, 580, 12, 6).fill(progGrad);
+        ulFill.position.set(W / 2 - 290, 1068);
+        const b1Badge = new Container();
+        b1Badge.addChild(
+          new Graphics().roundRect(-330, -38, 660, 76, 18).fill({ color: 0x0f172a, alpha: 0.88 }).stroke({ color: 0xa78bfa, width: 2, alpha: 0.5 }),
+          makeText(`pixi.js@8.24.0 · ${rendererType.toUpperCase()}`, { mono: true, size: 26, fill: 0xe2e8f0 }),
+        );
+        b1Badge.position.set(W / 2, 1164);
+        b1.addChild(b1Eye, b1W1, b1W2, ulTrack, ulFill, b1Badge);
+        stage.addChild(b1);
+
+        // ---------- BEAT 2: Hierarchical Character Rig ----------
+        const b2 = new Container();
+        const b2Eye = makeText("GPU CONTAINER PIVOT RIG", { mono: true, size: 26, fill: 0xa78bfa, ls: 3 });
+        b2Eye.position.set(W / 2, 540);
+        const b2Title = makeText("Pivot-Driven Wave", { size: 66, weight: 800, fill: 0xf8fafc });
+        b2Title.position.set(W / 2, 622);
+
+        const charWrap = new Container();
+        charWrap.position.set(W / 2, 955);
+        const shadow = new Graphics().ellipse(0, 260, 118, 20).fill({ color: 0x000000, alpha: 0.45 });
+        const body = new Container();
+
+        const legs = new Graphics()
+          .roundRect(-50, 125, 38, 128, 19).fill(0x1e293b).stroke({ color: 0x38bdf8, width: 4 })
+          .roundRect(12, 125, 38, 128, 19).fill(0x1e293b).stroke({ color: 0x38bdf8, width: 4 })
+          .roundRect(-66, 235, 60, 28, 14).fill(0x38bdf8)
+          .roundRect(6, 235, 60, 28, 14).fill(0x38bdf8);
+
+        const armLeft = new Container();
+        armLeft.position.set(-72, -5);
+        armLeft.addChild(
+          new Graphics().roundRect(-40, -10, 36, 126, 18).fill(0x334155).stroke({ color: 0x64748b, width: 3 }),
+          new Graphics().circle(-22, 123, 20).fill(0xf8fafc),
+        );
+
+        const torso = new Graphics()
+          .roundRect(-78, -32, 156, 176, 44).fill(0x0f172a).stroke({ color: 0xa78bfa, width: 5 })
+          .roundRect(-40, 16, 80, 44, 14).fill({ color: 0x38bdf8, alpha: 0.18 }).stroke({ color: 0x38bdf8, width: 3 })
+          .circle(0, 38, 9).fill(0x34d399);
+
+        // Right waving arm hierarchy: shoulder -> forearm -> hand
+        const armUpper = new Container();
+        armUpper.position.set(74, -4);
+        armUpper.addChild(
+          new Graphics().roundRect(-18, -110, 36, 124, 18).fill(0x334155).stroke({ color: 0x38bdf8, width: 4 }),
+          new Graphics().circle(0, 0, 14).fill(0x38bdf8),
+        );
+        const armFore = new Container();
+        armFore.position.set(0, -104);
+        armFore.addChild(
+          new Graphics().roundRect(-16, -96, 32, 106, 16).fill(0x334155).stroke({ color: 0xa78bfa, width: 4 }),
+          new Graphics().circle(0, -102, 24).fill(0xf8fafc).stroke({ color: 0x38bdf8, width: 3 }),
+          new Graphics().circle(-12, -120, 6).fill(0xf8fafc),
+          new Graphics().circle(0, -126, 6).fill(0xf8fafc),
+          new Graphics().circle(12, -120, 6).fill(0xf8fafc),
+        );
+        armUpper.addChild(armFore);
+
+        const head = new Container();
+        head.position.set(0, -118);
+        head.addChild(
+          new Graphics().moveTo(0, -72).lineTo(0, -106).stroke({ color: 0x38bdf8, width: 6, cap: "round" }),
+          new Graphics().circle(0, -114, 11).fill(0x34d399),
+          new Graphics().roundRect(-78, -74, 156, 138, 46).fill(0x0f172a).stroke({ color: 0x38bdf8, width: 6 }),
+          new Graphics().roundRect(-56, -34, 112, 58, 22).fill(0x020617).stroke({ color: 0x334155, width: 3 }),
+          new Graphics().moveTo(-20, 34).quadraticCurveTo(0, 50, 20, 34).stroke({ color: 0x34d399, width: 5, cap: "round" }),
+        );
+        const eyeL = new Graphics().ellipse(0, 0, 9, 9.5).fill(0x38bdf8);
+        eyeL.position.set(-26, -5);
+        const eyeR = new Graphics().ellipse(0, 0, 9, 9.5).fill(0x38bdf8);
+        eyeR.position.set(26, -5);
+        head.addChild(eyeL, eyeR);
+
+        body.addChild(legs, armLeft, torso, armUpper, head);
+        charWrap.addChild(shadow, body);
+
+        const b2Cap = new Container();
+        b2Cap.addChild(
+          new Graphics().roundRect(-410, -38, 820, 76, 20).fill({ color: 0x0f172a, alpha: 0.92 }).stroke({ color: 0x34d399, width: 2, alpha: 0.5 }),
+          makeText("Shoulder → Elbow → Hand · Breath & Blink", { size: 32, weight: 600, fill: 0xf8fafc }),
+        );
+        b2Cap.position.set(W / 2, 1280);
+        b2.addChild(b2Eye, b2Title, charWrap, b2Cap);
+        b2.alpha = 0;
+        stage.addChild(b2);
+
+        // ---------- BEAT 3: Pipeline & Data ----------
+        const b3 = new Container();
+        const b3Eye = makeText("GPU PIPELINE & DATA", { mono: true, size: 26, fill: 0x34d399, ls: 3 });
+        b3Eye.position.set(W / 2, 560);
+        const b3Title = makeText("Nodes → Edges → Flow", { size: 66, weight: 800, fill: 0xf8fafc });
+        b3Title.position.set(W / 2, 642);
+
+        const py = 830;
+        const guides = new Graphics();
+        for (let x = 304; x < 432; x += 20) guides.moveTo(x, py).lineTo(Math.min(x + 10, 432), py);
+        for (let x = 648; x < 776; x += 20) guides.moveTo(x, py).lineTo(Math.min(x + 10, 776), py);
+        guides.stroke({ color: 0x94a3b8, width: 6, alpha: 0.24 });
+
+        const edge1 = new Graphics();
+        const edge2 = new Graphics();
+        const packetGlow = new Graphics().circle(0, 0, 18).fill({ color: 0x38bdf8, alpha: 0.7 });
+        packetGlow.filters = [new BlurFilter({ strength: 8, quality: 2 })];
+        const packetCore = new Graphics().circle(0, 0, 12).fill(0xf8fafc).stroke({ color: 0x38bdf8, width: 4 });
+        const packet = new Container();
+        packet.addChild(packetGlow, packetCore);
+        packet.position.set(304, py);
+        packet.alpha = 0;
+
+        const makeNode = (cx, title, sub, color) => {
+          const c = new Container();
+          const box = new Graphics().roundRect(-107, -78, 214, 156, 28).fill(0x111827).stroke({ color, width: 5 });
+          const tl = makeText(title, { size: 32, weight: 800, fill: 0xf8fafc });
+          tl.position.set(0, -14);
+          const sl = makeText(sub, { mono: true, size: 18, fill: 0x94a3b8 });
+          sl.position.set(0, 26);
+          c.addChild(box, tl, sl);
+          c.position.set(cx, py);
+          return { c, sl };
+        };
+        const n1 = makeNode(197, "INPUT", "PixiJS v8", 0x38bdf8);
+        const n2 = makeNode(540, "WEBGPU", rendererType.toUpperCase(), 0xa78bfa);
+        const n3 = makeNode(883, "MP4", "H.264 30fps", 0x34d399);
+
+        const metricBox = new Graphics()
+          .roundRect(90, 990, W - 180, 260, 28)
+          .fill({ color: 0x0f172a, alpha: 0.88 })
+          .stroke({ color: 0x38bdf8, width: 2, alpha: 0.4 });
+        const mKick = makeText("TARGET BENCHMARK", { mono: true, size: 24, fill: 0x94a3b8, ax: 0 });
+        mKick.position.set(136, 1052);
+        const counterTxt = makeText("0", { size: 96, weight: 800, fill: 0x38bdf8, ax: 0 });
+        counterTxt.position.set(136, 1134);
+        const mUnit = makeText("frames · ops / sec", { size: 28, fill: 0xcbd5e1, ax: 0 });
+        mUnit.position.set(136, 1202);
+
+        const makeBar = (x, maxH, cTop, cBot) => {
+          const grad = new FillGradient({
+            type: "linear",
+            start: { x: 0, y: 0 },
+            end: { x: 0, y: 1 },
+            colorStops: [
+              { offset: 0, color: cTop },
+              { offset: 1, color: cBot },
+            ],
+            textureSpace: "local",
+          });
+          const g = new Graphics().roundRect(-27, -maxH, 54, maxH, 10).fill(grad);
+          g.position.set(x, 1210);
+          return g;
+        };
+        const bar1 = makeBar(745, 112, 0x38bdf8, 0x0284c7);
+        const bar2 = makeBar(821, 150, 0xa78bfa, 0x7c3aed);
+        const bar3 = makeBar(897, 184, 0x34d399, 0x059669);
+
+        b3.addChild(b3Eye, b3Title, guides, edge1, edge2, n1.c, n2.c, n3.c, packet, metricBox, mKick, counterTxt, mUnit, bar1, bar2, bar3);
+        b3.alpha = 0;
+        stage.addChild(b3);
+
+        // ---------- BEAT 4: Depth Stack & End Card ----------
+        const b4 = new Container();
+        const cardStack = new Container();
+        cardStack.position.set(W / 2, 920);
+        const cw = 820, ch = 560;
+        const back2 = new Graphics().roundRect(-cw / 2, -ch / 2, cw, ch, 40).fill(0x1e1b4b).stroke({ color: 0xa78bfa, width: 2, alpha: 0.4 });
+        back2.position.set(36, 42);
+        back2.rotation = (3 * Math.PI) / 180;
+        back2.alpha = 0.65;
+        const back1 = new Graphics().roundRect(-cw / 2, -ch / 2, cw, ch, 40).fill(0x0f172a).stroke({ color: 0x38bdf8, width: 2, alpha: 0.45 });
+        back1.position.set(18, 21);
+        back1.rotation = (1.5 * Math.PI) / 180;
+        back1.alpha = 0.85;
+
+        const hero = new Container();
+        const heroGrad = new FillGradient({
+          type: "linear",
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 1 },
+          colorStops: [
+            { offset: 0, color: 0x111c33 },
+            { offset: 1, color: 0x0b1220 },
+          ],
+          textureSpace: "local",
+        });
+        const heroGlow = new Graphics().roundRect(-cw / 2, -ch / 2, cw, ch, 40).stroke({ color: 0x38bdf8, width: 10, alpha: 0.32 });
+        heroGlow.filters = [new BlurFilter({ strength: 16, quality: 2 })];
+        const heroBg = new Graphics().roundRect(-cw / 2, -ch / 2, cw, ch, 40).fill(heroGrad).stroke({ color: 0x38bdf8, width: 3 });
+
+        const shimmerMask = new Graphics().roundRect(-cw / 2, -ch / 2, cw, ch, 40).fill(0xffffff);
+        const shimmer = new Graphics().rect(-90, -450, 180, 900).fill({ color: 0x38bdf8, alpha: 0.16 });
+        shimmer.rotation = (18 * Math.PI) / 180;
+        shimmer.mask = shimmerMask;
+
+        const eKick = makeText("BENCHMARK READY", { mono: true, size: 26, fill: 0x34d399, ls: 4 });
+        eKick.position.set(0, -158);
+        const eTitle = makeText("PixiJS v8", { size: 84, weight: 800, fill: 0xf8fafc });
+        eTitle.position.set(0, -64);
+        const eSub = makeText("2D WebGPU / WebGL GPU Compositor", { size: 32, fill: 0x94a3b8 });
+        eSub.position.set(0, 24);
+        const ePill = new Graphics().roundRect(-275, 80, 550, 62, 31).fill({ color: 0x38bdf8, alpha: 0.16 }).stroke({ color: 0x38bdf8, width: 2 });
+        const ePillTxt = makeText(`pixi.js@8.24.0 · ${rendererType.toUpperCase()}`, { mono: true, size: 24, fill: 0x38bdf8 });
+        ePillTxt.position.set(0, 111);
+        const eFoot = makeText("80 Blurred GPU Particles · GSAP Timeline", { mono: true, size: 22, fill: 0x64748b });
+        eFoot.position.set(0, 198);
+
+        hero.addChild(heroGlow, heroBg, shimmerMask, shimmer, eKick, eTitle, eSub, ePill, ePillTxt, eFoot);
+        cardStack.addChild(back2, back1, hero);
+        b4.addChild(cardStack);
+        b4.alpha = 0;
+        stage.addChild(b4);
+
+        // Deterministic pure-function frame renderer
+        window.__pixiRenderer = rendererType;
+        window.__renderFrame = async (frame, receiverUrl) => {
+          const t = frame / FPS;
+          const beatIdx = t < 2.0 ? 1 : t < 4.5 ? 2 : t < 7.5 ? 3 : 4;
+          beatLbl.text = `BEAT ${beatIdx}/4 · ${t.toFixed(2)}s`;
+          frameLbl.text = `FRAME ${String(frame + 1).padStart(3, "0")} / 300`;
+          progFill.scale.x = Math.max(0.01, frame / 299);
+
+          // Particles
+          for (const p of pList) {
+            p.g.x = p.x + Math.sin(t * 0.9 + p.phase) * 28;
+            p.g.y = (p.y - t * p.speed + H * 4) % H;
+            p.g.alpha = p.baseA + 0.14 * Math.sin(t * 2.2 + p.phase);
+          }
+
+          // Beat 1
+          const b1Out = 1 - easeInOutCubic(range(t, 1.82, 2.08));
+          b1.visible = t < 2.15;
+          if (b1.visible) {
+            b1.alpha = b1Out;
+            const w1 = easeOutSpring(range(t, 0.0, 0.65));
+            const w2 = easeOutSpring(range(t, 0.18, 0.85));
+            const badge = easeOutCubic(range(t, 0.22, 0.72));
+            b1Eye.alpha = badge;
+            b1Eye.y = 700 + lerp(24, 0, badge);
+            b1W1.y = 828 + lerp(70, 0, w1);
+            b1W1.scale.set(lerp(0.84, 1, w1));
+            b1W1.alpha = clamp01(w1 * 1.4);
+            b1W2.y = 962 + lerp(70, 0, w2);
+            b1W2.scale.set(lerp(0.84, 1, w2));
+            b1W2.alpha = clamp01(w2 * 1.4);
+            ulFill.scale.x = Math.max(0.001, easeOutCubic(range(t, 0.35, 0.95)));
+            b1Badge.alpha = badge;
+          }
+
+          // Beat 2
+          const b2Op = Math.min(easeOutCubic(range(t, 2.0, 2.48)), 1 - easeInOutCubic(range(t, 4.25, 4.55)));
+          b2.visible = t >= 1.98 && t < 4.58;
+          if (b2.visible) {
+            const lt = t - 2.0;
+            b2.alpha = b2Op;
+            const charX = lerp(-260, 0, easeOutBack(range(t, 2.0, 2.55), 1.25));
+            const breathY = Math.sin(lt * 3.4) * 5;
+            charWrap.x = W / 2 + charX;
+            body.y = breathY;
+            armLeft.rotation = ((10 + Math.sin(lt * 3.4) * 4) * Math.PI) / 180;
+            armUpper.rotation = ((52 + Math.sin(lt * 8.5) * 24) * Math.PI) / 180;
+            armFore.rotation = ((-14 + Math.sin(lt * 8.5 - 0.55) * 26) * Math.PI) / 180;
+            head.rotation = (Math.sin(lt * 2.2) * 3.5 * Math.PI) / 180;
+            const blink = (lt > 0.7 && lt < 0.84) || (lt > 1.85 && lt < 1.98);
+            eyeL.scale.y = blink ? 0.18 : 1;
+            eyeR.scale.y = blink ? 0.18 : 1;
+            b2Cap.alpha = easeOutCubic(range(t, 2.35, 2.8));
+          }
+
+          // Beat 3
+          const b3Op = Math.min(easeOutCubic(range(t, 4.5, 4.82)), 1 - easeInOutCubic(range(t, 7.22, 7.55)));
+          b3.visible = t >= 4.48 && t < 7.58;
+          if (b3.visible) {
+            b3.alpha = b3Op;
+            n1.c.scale.set(Math.max(0.01, easeOutBack(range(t, 4.5, 4.92))));
+            n2.c.scale.set(Math.max(0.01, easeOutBack(range(t, 4.68, 5.1))));
+            n3.c.scale.set(Math.max(0.01, easeOutBack(range(t, 4.86, 5.28))));
+            const la = easeOutCubic(range(t, 5.55, 6.05));
+            n1.sl.alpha = la; n2.sl.alpha = la; n3.sl.alpha = la;
+            const e1p = easeInOutCubic(range(t, 5.1, 5.65));
+            const e2p = easeInOutCubic(range(t, 5.45, 6.0));
+            edge1.clear();
+            if (e1p > 0.01) edge1.moveTo(304, py).lineTo(lerp(304, 432, e1p), py).stroke({ color: 0x38bdf8, width: 7, cap: "round" });
+            edge2.clear();
+            if (e2p > 0.01) edge2.moveTo(648, py).lineTo(lerp(648, 776, e2p), py).stroke({ color: 0xa78bfa, width: 7, cap: "round" });
+            if (t >= 5.35) {
+              const cyc = ((t - 5.35) * 1.1) % 2;
+              packet.x = cyc < 1 ? lerp(304, 432, easeInOutCubic(cyc)) : lerp(648, 776, easeInOutCubic(cyc - 1));
+              packet.alpha = 1;
+            } else {
+              packet.alpha = 0;
+            }
+            counterTxt.text = Math.round(1280 * easeOutCubic(range(t, 4.85, 6.65))).toLocaleString("en-US");
+            bar1.scale.y = Math.max(0.03, easeOutBack(range(t, 5.15, 5.85), 1.15));
+            bar2.scale.y = Math.max(0.03, easeOutBack(range(t, 5.30, 6.00), 1.15));
+            bar3.scale.y = Math.max(0.03, easeOutBack(range(t, 5.45, 6.15), 1.15));
+          }
+
+          // Beat 4
+          b4.visible = t >= 7.48;
+          if (b4.visible) {
+            const b4In = easeOutSpring(range(t, 7.5, 8.35));
+            const b4Fade = t < 9.55 ? 1 : 1 - easeInOutCubic(range(t, 9.55, 9.98));
+            b4.alpha = clamp01(range(t, 7.5, 7.82)) * b4Fade;
+            cardStack.y = 920 + lerp(120, 0, b4In);
+            cardStack.scale.set(lerp(0.86, 1, b4In) * (1 + Math.sin((t - 7.5) * 1.4) * 0.008));
+            shimmer.x = lerp(-560, 640, range(t, 8.0, 9.45));
+          }
+
+          app.render();
+
+          const blob = await new Promise((res, rej) => {
+            app.canvas.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png");
+          });
+          const resp = await fetch(`${receiverUrl}/frame/${frame}`, {
+            method: "POST",
+            headers: { "Content-Type": "image/png" },
+            body: blob,
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        };
+        window.__ready = true;
+      } catch (err) {
+        window.__error = err && (err.stack || err.message || String(err));
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

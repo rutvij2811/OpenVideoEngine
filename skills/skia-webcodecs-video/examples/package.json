@@ -1,0 +1,15 @@
+{
+  "name": "ve-napi-skia-webcodecs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 2 canary benchmark using browserless Skia (@napi-rs/canvas) + Mediabunny (@mediabunny/server) direct MP4/AAC encoding.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@mediabunny/server": "1.66.8",
+    "@napi-rs/canvas": "1.2.1",
+    "mediabunny": "1.66.8"
+  }
+}

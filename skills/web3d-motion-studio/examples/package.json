@@ -1,0 +1,16 @@
+{
+  "name": "ve-babylonjs-webgpu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprint 10 canary benchmark using Babylon.js 9 (true 3D / isometric PBR lighting, shadows, GlowLayer, WebGPU/WebGL2) + 2D Canvas HUD overlay.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "babylonjs": "9.40.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
