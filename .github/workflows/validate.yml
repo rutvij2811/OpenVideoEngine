@@ -12,10 +12,11 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    # This repository uses the SHA-256 Git object format; tell git init to match it.
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
