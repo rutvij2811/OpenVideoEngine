@@ -7,7 +7,7 @@ license: MIT
 
 # Takumi (Rust Layout Engine) (`takumi-kinetic-type`)
 
-> **Category**: Node.js Browserless Native · **Score**: **4.17/5** · **10s 1080×1920 Render**: **`42.01s`** · **MP4 Size**: **`1.17 MB`** · **License**: `MIT`
+> **Category**: Node.js Browserless Native · **Score**: **4.22/5** · **10s 1080×1920 Render**: **`42.01s`** · **MP4 Size**: **`1.17 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Kinetic typography, dynamic captions, data cards, UI reels, and overlay layer in hybrid engines
@@ -20,6 +20,7 @@ Kinetic typography, dynamic captions, data cards, UI reels, and overlay layer in
 `@takumi-rs/core@2.23.2`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Kinetic typography, dynamic captions, data cards, UI reels, and overlay layer in
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\takumi-kinetic-type.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/takumi-kinetic-type.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\takumi-kinetic-type.mp4 .\out\contact-sheet.png
 - No built-in 3D, WebGL shaders, physics, or motion blur (best as UI/typography layer in hybrids)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`package-lock.json`, `package.json`, `render.mjs`)

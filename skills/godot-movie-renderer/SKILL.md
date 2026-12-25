@@ -7,7 +7,7 @@ license: MIT
 
 # Godot 4.8 Movie Maker (Forward+ Vulkan 3D+2D) (`godot-movie-renderer`)
 
-> **Category**: 3D / Game Engine (MIT Portable) · **Score**: **4.67/5** · **10s 1080×1920 Render**: **`26.11s`** · **MP4 Size**: **`2.39 MB`** · **License**: `MIT`
+> **Category**: 3D / Game Engine (MIT Portable) · **Score**: **4.69/5** · **10s 1080×1920 Render**: **`26.11s`** · **MP4 Size**: **`2.39 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Rich 3D+2D hybrid reels, game-style explainers, rigged glTF characters, physics simulations, and unified MIT studio skills without needing a browser
@@ -20,6 +20,7 @@ Rich 3D+2D hybrid reels, game-style explainers, rigged glTF characters, physics 
 `godot==4.8-stable`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Rich 3D+2D hybrid reels, game-style explainers, rigged glTF characters, physics 
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\godot-movie-renderer.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/godot-movie-renderer.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\godot-movie-renderer.mp4 .\out\contact-sheet.pn
 - 152 MB portable binary + 41.0s first-run Vulkan shader compile before warm cache speeds up subsequent renders to 26.1s
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`main.gd`, `main.tscn`, `project.godot`, `render.py`)

@@ -7,7 +7,7 @@ license: GPL-2.0+
 
 # Blender 5.3 Python (bpy + EEVEE + AgX) (`blender-bpy-studio`)
 
-> **Category**: 3D / Studio PBR (Headless bpy) · **Score**: **4.41/5** · **10s 1080×1920 Render**: **`81.23s`** · **MP4 Size**: **`1.89 MB`** · **License**: `GPL-2.0+`
+> **Category**: 3D / Studio PBR (Headless bpy) · **Score**: **4.38/5** · **10s 1080×1920 Render**: **`81.23s`** · **MP4 Size**: **`1.89 MB`** · **License**: `GPL-2.0+`
 
 ## When to Use This Skill
 Hero cinematic 3D product reveals, studio-lit Shorts, Geometry Nodes simulations, and stylized 2.5D Grease Pencil shots where render speed is secondary to studio lighting
@@ -20,6 +20,7 @@ Hero cinematic 3D product reveals, studio-lit Shorts, Geometry Nodes simulations
 `blender==5.3.1`, `bpy`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Hero cinematic 3D product reveals, studio-lit Shorts, Geometry Nodes simulations
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\blender-bpy-studio.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/blender-bpy-studio.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -50,8 +63,8 @@ python .\scripts\verify.py .\out\blender-bpy-studio.mp4 .\out\contact-sheet.png
 - More verbose bpy boilerplate than GDScript/HTML/Typst; small mono 3D text loses crispness vs 2D HarfBuzz/Skia
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`render.py`, `scene.py`)

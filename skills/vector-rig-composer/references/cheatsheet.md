@@ -4,7 +4,7 @@
 - **License**: `MIT`
 - **Pinned Libraries**: `thorvg-python==1.1.4`, `pillow==13.0.0`, `numpy==2.5.5`
 - **Prerequisites**: Python 3.14+ (or `uv`), FFmpeg
-- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`32.90s`** (`9.1 fps`) · **`1.26 MB`** · Score **`4.53/5`**
+- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`32.90s`** (`9.1 fps`) · **`1.26 MB`** · Score **`4.58/5`**
 
 ## Standard Easing Presets
 - `easeOutCubic(x) = 1 - (1 - x)^3` (smooth entrances / settles)
@@ -22,17 +22,17 @@ python scripts/verify.py out/vector-rig-composer.mp4 out/contact-sheet.png
 
 ## Engine Notes & Gotchas
 
-# `thorvg-rive-rig` — Sprint 12 Benchmark
+### `vector-rig-composer` — Engine Notes
 
 100% browserless **native C++ ThorVG (`thorvg-python==1.1.4`, MIT)** running **8 threads** with a programmatically generated **Lottie 5.7 JSON orbit rig (`orbit_rig.json`)**, native `LinearGradient` typography, `Shape.set_trimpath` stroke draw-on, and `Scene.add_effect_drop_shadow`, piped raw `ABGR8888` (little-endian RGBA) straight to FFmpeg.
 
 ## Run
 ```powershell
 . .\scripts\env.ps1
-uv venv --python 3.14 engines/thorvg-rive-rig/.venv
-uv pip install --python engines/thorvg-rive-rig/.venv/Scripts/python.exe thorvg-python pillow numpy
-engines/thorvg-rive-rig/.venv/Scripts/python.exe engines/thorvg-rive-rig/render.py
-python scripts/verify_render.py thorvg-rive-rig
+# Run ./scripts/setup.ps1 (Windows) or ./scripts/setup.sh (macOS/Linux)
+# Dependencies are installed automatically by setup.ps1 / setup.sh
+./scripts/render.ps1  # or ./scripts/render.sh
+python scripts/verify.py out/vector-rig-composer.mp4 out/contact-sheet.png
 python scripts/sync_tracker.py --validate --probe
 ```
 

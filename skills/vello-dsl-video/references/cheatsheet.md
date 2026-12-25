@@ -1,10 +1,10 @@
 # `vello-dsl-video` — Technical Cheatsheet
 
-- **Upstream Engine**: `custom-engine-poc` (vello-dsl (Custom Engine: Rust + Taffy + Vello + JSON DSL))
+- **Engine Implementation**: `vello-dsl` (vello-dsl (Custom Engine: Rust + Taffy + Vello + JSON DSL))
 - **License**: `MIT / Apache-2.0`
 - **Pinned Libraries**: `vello==0.12.1`, `taffy==0.17.0`, `wgpu==30.0.2`, `skrifa==0.50.0`, `serde==1.0`, `serde_json==1.0`
 - **Prerequisites**: Rust/Cargo 1.89+, Vulkan/DX12/Metal GPU, FFmpeg
-- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`2.73s`** (`109.9 fps`) · **`2.00 MB`** · Score **`4.92/5`**
+- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`2.73s`** (`109.9 fps`) · **`2.00 MB`** · Score **`4.93/5`**
 
 ## Standard Easing Presets
 - `easeOutCubic(x) = 1 - (1 - x)^3` (smooth entrances / settles)
@@ -22,9 +22,9 @@ python scripts/verify.py out/vello-dsl-video.mp4 out/contact-sheet.png
 
 ## Engine Notes & Gotchas
 
-# Sprint 18 — `custom-engine-poc` (`vello-dsl`)
+### `vello-dsl` (`vello-dsl-video`)
 
-Custom in-house engine built directly from **Blueprint Option 2** ([custom-engine-blueprint.md](../../research/custom-engine-blueprint.md)) after Checkpoint Review #2 exposed a single Pareto gap: **`vello-rust`** hit `2.71 s` (`110.5 fps`) but lacked Flexbox layout and fast AI authoring DX, while **`hyperframes`** hit `5.0/5` DX at `105.47 s` (`38.9×` slower).
+Custom in-house engine designed to close the Pareto gap between render speed and authoring ergonomics: **`vello-rust`** hit `2.71 s` (`110.5 fps`) but lacked Flexbox layout and fast AI authoring DX, while **`hyperframes`** hit `5.0/5` DX at `105.47 s` (`38.9×` slower).
 
 **`vello-dsl`** closes that gap completely in **one `9.09 MB` native executable**:
 - **Declarative JSON Scene DSL** (`scene.json` → zero compile per video!)
@@ -40,12 +40,12 @@ Custom in-house engine built directly from **Blueprint Option 2** ([custom-engin
 ## CLI Usage
 ```powershell
 # Instant zero-GPU safe-zone & text-measure lint
-<VE_TOOLS_ROOT>\cargo-target\release\vello-dsl.exe --scene .\engines\custom-engine-poc\scene.json --lint
+./scripts/render.ps1 -LintOnly  # or ./scripts/render.sh --lint
 
 # Render any JSON scene straight to MP4 (2.73s for 10s 1080x1920!)
-<VE_TOOLS_ROOT>\cargo-target\release\vello-dsl.exe --scene .\engines\custom-engine-poc\scene.json --out .\outputs\custom-engine-poc.mp4 --audio .\outputs\canary_beats.wav
+vello-dsl --scene ./examples/scene.json --out ./out/vello-dsl-video.mp4 --audio ./out/audio.wav
 
-python scripts/verify_render.py custom-engine-poc
+python scripts/verify.py out/vello-dsl-video.mp4 out/contact-sheet.png
 ```
 
 ## Benchmark Results (Standalone `vello-dsl.exe`, RTX 4060 Vulkan)
@@ -59,8 +59,8 @@ python scripts/verify_render.py custom-engine-poc
 | Standalone binary size | **`9.09 MB`** (`vello-dsl.exe`) |
 | Verification | `PASS` (`1080x1920`, `30 fps`, `10.00 s`, `h264`/`yuv420p`, `aac` 48 kHz stereo) |
 
-## Future Roadmap (Beyond PoC)
+## Future Roadmap
 - `parley` rich multi-line wrapping, bidi, and HarfBuzz ligatures
 - `image` / `resvg` PNG & SVG asset embeds inside `FlexStack`
 - Optional custom **WGSL background shader layer** (bringing `hybrid-shader-takumi`'s volumetric aurora directly inside this single `~10 MB` exe!)
-- JSON Schema (`schema.json`) + `skills-export/` packaging in **Sprint 19**
+- JSON Schema (`schema.json`) validation and expanded primitive coverage

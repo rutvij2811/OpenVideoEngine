@@ -7,7 +7,7 @@ license: MIT
 
 # PixiJS v8 (WebGPU 2D) (`pixijs-motion`)
 
-> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.64/5** · **10s 1080×1920 Render**: **`35.65s`** · **MP4 Size**: **`1.60 MB`** · **License**: `MIT`
+> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.65/5** · **10s 1080×1920 Render**: **`35.65s`** · **MP4 Size**: **`1.60 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Best all-around GPU 2D motion graphics engine: particles, glow/filters, custom shaders, sprites, and rich vector reels
@@ -20,6 +20,7 @@ Best all-around GPU 2D motion graphics engine: particles, glow/filters, custom s
 `pixi.js@8.24.0`, `gsap@3.15.1`, `playwright-core@1.66.1`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Best all-around GPU 2D motion graphics engine: particles, glow/filters, custom s
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\pixijs-motion.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/pixijs-motion.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\pixijs-motion.mp4 .\out\contact-sheet.png
 - 2D-first (true 3D cameras/PBR lighting require Three.js/Babylon.js — tested next in S10)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`index.html`, `package-lock.json`, `package.json`, `render.mjs`)

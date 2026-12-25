@@ -7,7 +7,7 @@ license: MIT
 
 # Motion Canvas (`motion-canvas-explainer`)
 
-> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.39/5** · **10s 1080×1920 Render**: **`29.89s`** · **MP4 Size**: **`0.97 MB`** · **License**: `MIT`
+> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.36/5** · **10s 1080×1920 Render**: **`29.89s`** · **MP4 Size**: **`0.97 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Polished technical explainers, animated diagrams, code/math walkthroughs where live preview studio shines
@@ -20,6 +20,7 @@ Polished technical explainers, animated diagrams, code/math walkthroughs where l
 `@motion-canvas/core@3.17.2`, `@motion-canvas/2d@3.17.2`, `@motion-canvas/vite-plugin@3.17.2`, `vite@5.4.19`, `playwright-core@1.66.1`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Polished technical explainers, animated diagrams, code/math walkthroughs where l
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\motion-canvas-explainer.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/motion-canvas-explainer.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -50,8 +63,8 @@ python .\scripts\verify.py .\out\motion-canvas-explainer.mp4 .\out\contact-sheet
 - No built-in audio muxing inside our minimal headless Stage bridge (muxed cleanly via FFmpeg)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`export.html`, `package-lock.json`, `package.json`, `render.mjs`, `src`, `tsconfig.json`, `vite.config.ts`)

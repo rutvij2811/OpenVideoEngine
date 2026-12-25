@@ -7,7 +7,7 @@ license: MIT / Apache-2.0
 
 # ManimGX (Rust + wgpu) (`manimgx-animator`)
 
-> **Category**: Python Native / GPU Compute · **Score**: **4.58/5** · **10s 1080×1920 Render**: **`27.62s`** · **MP4 Size**: **`1.15 MB`** · **License**: `MIT / Apache-2.0`
+> **Category**: Python Native / GPU Compute · **Score**: **4.61/5** · **10s 1080×1920 Render**: **`27.62s`** · **MP4 Size**: **`1.15 MB`** · **License**: `MIT / Apache-2.0`
 
 ## When to Use This Skill
 Best all-around Tier 1 engine for math, diagrams, technical explainers, and agent-authored Python videos
@@ -20,6 +20,7 @@ Best all-around Tier 1 engine for math, diagrams, technical explainers, and agen
 `manimgx==0.1.1`, `manimgx-fonts==2026.9.26.post1`, `skia-pathops==0.9.2`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Best all-around Tier 1 engine for math, diagrams, technical explainers, and agen
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\manimgx-animator.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/manimgx-animator.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\manimgx-animator.mp4 .\out\contact-sheet.png
 - Sequential self.play() clock pattern inherited from Manim CE; flat CSS-less UI primitives compared to HTML/GSAP
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`canary.py`, `render.py`)

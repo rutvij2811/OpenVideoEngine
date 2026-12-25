@@ -7,7 +7,7 @@ license: Apache-2.0
 
 # Babylon.js 9 (3D PBR + HUD) (`web3d-motion-studio`)
 
-> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.54/5** · **10s 1080×1920 Render**: **`36.63s`** · **MP4 Size**: **`4.21 MB`** · **License**: `Apache-2.0`
+> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.56/5** · **10s 1080×1920 Render**: **`36.63s`** · **MP4 Size**: **`4.21 MB`** · **License**: `Apache-2.0`
 
 ## When to Use This Skill
 3D product reveals, isometric tech stacks, orbiting hero shots, glTF character animation, and cinematic Shorts
@@ -20,6 +20,7 @@ license: Apache-2.0
 `babylonjs@9.40.0`, `playwright-core@1.66.1`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ license: Apache-2.0
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\web3d-motion-studio.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/web3d-motion-studio.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\web3d-motion-studio.mp4 .\out\contact-sheet.png
 - 4.21 MB output (higher detail/fog/moving 3D lighting compresses heavier than flat 2D)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`index.html`, `package-lock.json`, `package.json`, `render.mjs`)

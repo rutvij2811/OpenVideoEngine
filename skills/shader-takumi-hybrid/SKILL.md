@@ -7,7 +7,7 @@ license: MIT
 
 # Hybrid: ModernGL VFX + Takumi Flexbox + Skia (`shader-takumi-hybrid`)
 
-> **Category**: Multi-Stack Hybrid (GLSL + Flexbox + Skia) · **Score**: **4.80/5** · **10s 1080×1920 Render**: **`11.62s`** · **MP4 Size**: **`4.11 MB`** · **License**: `MIT`
+> **Category**: Multi-Stack Hybrid (GLSL + Flexbox + Skia) · **Score**: **4.76/5** · **10s 1080×1920 Render**: **`11.62s`** · **MP4 Size**: **`4.11 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Flagship cinematic Reels/Shorts combining live GLSL/CUDA shader atmospheres with HTML/CSS Flexbox UI cards and 350+ fps vector animation — zero browser required
@@ -20,6 +20,7 @@ Flagship cinematic Reels/Shorts combining live GLSL/CUDA shader atmospheres with
 `moderngl==5.13.0`, `glcontext==3.3.0`, `numpy==2.5.5`, `@takumi-rs/core@2.23.2`, `@napi-rs/canvas@1.2.1`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Flagship cinematic Reels/Shorts combining live GLSL/CUDA shader atmospheres with
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\shader-takumi-hybrid.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/shader-takumi-hybrid.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -50,8 +63,8 @@ python .\scripts\verify.py .\out\shader-takumi-hybrid.mp4 .\out\contact-sheet.pn
 - Animated atmospheric aurora/bokeh compresses heavier than flat vectors (4.11 MB vs 1.04-1.95 MB)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`package-lock.json`, `package.json`, `render.mjs`, `vfx_shader.py`)

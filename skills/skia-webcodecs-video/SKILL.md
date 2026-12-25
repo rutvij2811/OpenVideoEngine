@@ -7,7 +7,7 @@ license: MIT / MPL-2.0
 
 # Browserless Skia + WebCodecs + Mediabunny (`skia-webcodecs-video`)
 
-> **Category**: Node.js Browserless Native · **Score**: **4.46/5** · **10s 1080×1920 Render**: **`26.17s`** · **MP4 Size**: **`1.23 MB`** · **License**: `MIT / MPL-2.0`
+> **Category**: Node.js Browserless Native · **Score**: **4.49/5** · **10s 1080×1920 Render**: **`26.17s`** · **MP4 Size**: **`1.23 MB`** · **License**: `MIT / MPL-2.0`
 
 ## When to Use This Skill
 Ultra-fast headless Reels/Shorts rendering & flagship core for a custom browserless engine
@@ -20,6 +20,7 @@ Ultra-fast headless Reels/Shorts rendering & flagship core for a custom browserl
 `@napi-rs/canvas@1.2.1`, `mediabunny@1.66.8`, `@mediabunny/server@1.66.8`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Ultra-fast headless Reels/Shorts rendering & flagship core for a custom browserl
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\skia-webcodecs-video.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/skia-webcodecs-video.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\skia-webcodecs-video.mp4 .\out\contact-sheet.pn
 - No native 3D, GLSL shaders, or physics simulation
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`package-lock.json`, `package.json`, `render.mjs`)

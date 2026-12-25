@@ -7,7 +7,7 @@ license: Apache-2.0
 
 # Typst (Single-Process Rust Batch) (`typst-diagram-video`)
 
-> **Category**: Browserless Typography & Diagrams · **Score**: **4.60/5** · **10s 1080×1920 Render**: **`23.32s`** · **MP4 Size**: **`1.04 MB`** · **License**: `Apache-2.0`
+> **Category**: Browserless Typography & Diagrams · **Score**: **4.61/5** · **10s 1080×1920 Render**: **`23.32s`** · **MP4 Size**: **`1.04 MB`** · **License**: `Apache-2.0`
 
 ## When to Use This Skill
 Educational/technical Reels, code walkthroughs, math/equation explainers, crisp diagrams, and SVG/caption asset generation
@@ -20,6 +20,7 @@ Educational/technical Reels, code walkthroughs, math/equation explainers, crisp 
 `typst@0.15.1`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -31,6 +32,18 @@ Educational/technical Reels, code walkthroughs, math/equation explainers, crisp 
 python .\scripts\verify.py .\out\typst-diagram-video.mp4 .\out\contact-sheet.png
 ```
 
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/typst-diagram-video.mp4 ./out/contact-sheet.png
+```
+
 ## Determinism & Quality Rules
 1. Every frame MUST be a pure deterministic function of `frame / fps` with fixed PRNG seeds.
 2. Default output: **1080×1920 (9:16), 30 fps, H.264 `yuv420p`, `+faststart`, 48 kHz AAC stereo**.
@@ -38,7 +51,7 @@ python .\scripts\verify.py .\out\typst-diagram-video.mp4 .\out\contact-sheet.png
 4. Always run `scripts/verify.py` and visually inspect `out/contact-sheet.png` after rendering.
 
 ## Strengths
-- DARK HORSE WINNER: 23.32s total (16.22s for all 300 1080x1920 frames = 12.9 fps) — FASTEST total wall-time engine across S1-S11!
+- DARK HORSE WINNER: 23.32s total (16.22s for all 300 1080x1920 frames = 12.9 fps) — fastest browserless typography & diagram engine in the catalog!
 - #1 Text Crispness (5.0/5): publication-grade typesetting + native zero-LaTeX math equations
 - #1 Portability (5.0/5): ONE 21.4 MB standalone Rust binary, Apache-2.0, zero browser/Node/Python/LaTeX deps
 - 1.04 MB crisp MP4 with radial/linear gradients and exact deterministic pure-functional rendering
@@ -49,8 +62,8 @@ python .\scripts\verify.py .\out\typst-diagram-video.mp4 .\out\contact-sheet.png
 - Minor Typst syntax learning curve between code mode and content mode (# prefix)
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`canary.typ`, `render.py`)

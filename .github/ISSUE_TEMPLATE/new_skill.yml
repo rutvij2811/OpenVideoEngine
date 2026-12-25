@@ -1,0 +1,40 @@
+name: Submit a Video Engine Skill
+description: Propose or contribute a new programmatic video & animation skill bundle
+title: "[Skill]: "
+labels: ["enhancement", "new-skill"]
+body:
+  - type: markdown
+    attributes:
+      value: Welcome! Please review [CONTRIBUTING.md](https://github.com/rutvij2811/OpenVideoEngine/blob/main/CONTRIBUTING.md) for the required bundle layout and portability rules.
+  - type: input
+    id: name
+    attributes:
+      label: Proposed skill slug
+      description: Lowercase kebab-case folder name under `skills/`
+      placeholder: remotion-motion-skill
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Engine / Stack & Upstream License
+      placeholder: Engine vX.Y (MIT)
+    validations:
+      required: true
+  - type: textarea
+    id: benchmark
+    attributes:
+      label: 4-Beat Canary Benchmark (1080×1920, 30 fps, 10s, H.264 + AAC 48 kHz)
+      placeholder: |
+        - Total render time: __ s
+        - MP4 size: __ MB
+        - Reference hardware: CPU / RAM / GPU / OS
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Readiness Checklist
+      options:
+        - label: No hardcoded local paths; respects optional `VE_TOOLS_ROOT`
+        - label: Includes both `.ps1` and `.sh` scripts (LF endings on `.sh`)
+        - label: Passes `python validate_skills.py`
+        - label: Deterministic frame clock (`frame / fps`, fixed seeds)

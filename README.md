@@ -1,11 +1,17 @@
 # OpenVideoEngine
 
+![OpenVideoEngine Showcase Banner](docs/media/og-banner.png)
+
 **18 benchmarked, drop-in Agent Skills for programmatic video & animation** — from a **2.73-second single-binary Rust GPU compute engine** (`vello-dsl`) and **zero-disk GLSL + Flexbox + Skia hybrids** to **Godot 4.8**, **Blender 5.3**, **Typst**, **ThorVG Lottie**, **Taichi CUDA**, **ManimGX**, and **PixiJS WebGPU**.
 
+[![Live Showcase](https://img.shields.io/badge/live%20demo-watch%20all%2018%20clips-38bdf8?style=flat-square&logo=githubpages)](https://rutvij2811.github.io/OpenVideoEngine/)
+[![Release](https://img.shields.io/badge/release-v1.0.0-a78bfa?style=flat-square)](https://github.com/rutvij2811/OpenVideoEngine/releases)
 [![Skills](https://img.shields.io/badge/skills-18-38bdf8?style=flat-square)](#complete-skill-catalog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![Format](https://img.shields.io/badge/benchmark-1080x1920%2030fps%20H.264-a78bfa?style=flat-square)](#benchmark-methodology)
 [![Cross-Platform](https://img.shields.io/badge/scripts-.ps1%20%2B%20.sh-64748b?style=flat-square)](#quick-start)
+
+> **[Watch & compare all 18 full-res sample clips live →](https://rutvij2811.github.io/OpenVideoEngine/)** · Includes synced 2–3 engine comparison player, interactive install command builder, and benchmark charts.
 
 ---
 
@@ -145,12 +151,24 @@ Every engine implemented the exact same deterministic 4-beat vertical clip:
 ```text
 OpenVideoEngine/
 ├── README.md
+├── CHANGELOG.md
 ├── LICENSE                       # MIT (with upstream license notice)
 ├── CONTRIBUTING.md
 ├── package.json
 ├── install.ps1 / install.sh      # Local offline installers
-├── validate_skills.py            # Structure, frontmatter, LF, & path linter
-├── .github/workflows/validate.yml
+├── validate_skills.py            # Structure, sync, catalog, LF & path linter
+├── .github/
+│   ├── workflows/validate.yml    # Automated CI validation on push/PR
+│   ├── ISSUE_TEMPLATE/           # Bug report & new skill submission forms
+│   └── PULL_REQUEST_TEMPLATE.md
+├── scripts/
+│   ├── stage_media.py            # ffprobe + faststart + poster/sheet staging
+│   ├── build_catalog.py          # Generates docs/data/skills.json
+│   └── make_og_banner.py         # Builds 1280×640 social preview banner
+├── docs/                         # GitHub Pages showcase (zero-build static site)
+│   ├── index.html · styles.css · app.js
+│   ├── data/skills.json          # Auto-generated catalog feed
+│   └── media/                    # Full-res MP4s, posters, sheets & OG banner
 ├── assets/gen_audio.py           # Deterministic 48 kHz stereo beat generator
 └── skills/                       # Standard npx skills discovery directory
     └── <skill-name>/
@@ -159,16 +177,15 @@ OpenVideoEngine/
         ├── templates/            # Starter 9:16 (and 16:9 opt-in) configs
         ├── examples/             # Working canary benchmark source
         └── references/
-            └── cheatsheet.md     # API gotchas, pinned versions, and sprint learnings
+            └── cheatsheet.md     # API gotchas, pinned versions, and tuning notes
 ```
-
----
 
 ## Contributing & Validation
 
-Run the repository validator before opening a PR:
+Regenerate the showcase catalog (if metadata or media changed) and run the full validator before opening a PR:
 
 ```bash
+python scripts/build_catalog.py
 python validate_skills.py
 ```
 

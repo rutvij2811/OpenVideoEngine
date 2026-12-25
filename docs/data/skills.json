@@ -1,0 +1,948 @@
+{
+  "name": "OpenVideoEngine",
+  "version": "1.0.0",
+  "repo": "rutvij2811/OpenVideoEngine",
+  "repoUrl": "https://github.com/rutvij2811/OpenVideoEngine",
+  "pagesUrl": "https://rutvij2811.github.io/OpenVideoEngine/",
+  "releasesUrl": "https://github.com/rutvij2811/OpenVideoEngine/releases",
+  "totalSkills": 18,
+  "fastestRenderSeconds": 2.71,
+  "smallestMp4Mb": 0.73,
+  "totalVideoMb": 39.98,
+  "benchmarkSpec": {
+    "resolution": "1080×1920 (9:16)",
+    "fps": 30,
+    "durationSeconds": 10.0,
+    "frames": 300,
+    "videoCodec": "H.264 (yuv420p, +faststart)",
+    "audioCodec": "AAC 48 kHz Stereo",
+    "hardware": "Windows 11 · Intel i7-13620H · 16 GB RAM · NVIDIA RTX 4060 Laptop GPU · FFmpeg 8.0"
+  },
+  "beats": [
+    {
+      "id": 1,
+      "label": "Title Reveal",
+      "start": 0.0,
+      "end": 2.0,
+      "desc": "Kinetic title reveal, animated rings/glow, and badge"
+    },
+    {
+      "id": 2,
+      "label": "Robot Mascot",
+      "start": 2.0,
+      "end": 4.5,
+      "desc": "Articulated waving mascot, blinking eyes, caption pill"
+    },
+    {
+      "id": 3,
+      "label": "Data Pipeline",
+      "start": 4.5,
+      "end": 7.5,
+      "desc": "3-node streaming pipeline, 0 → 1,280 counter, rising bars"
+    },
+    {
+      "id": 4,
+      "label": "End Card",
+      "start": 7.5,
+      "end": 10.0,
+      "desc": "Layered glass card, specular sweep, clean fade-out"
+    }
+  ],
+  "weights": [
+    {
+      "name": "Visual Polish",
+      "pct": 20
+    },
+    {
+      "name": "Motion Smoothness",
+      "pct": 15
+    },
+    {
+      "name": "Text Crispness",
+      "pct": 15
+    },
+    {
+      "name": "AI Authoring Speed",
+      "pct": 15
+    },
+    {
+      "name": "Render Speed",
+      "pct": 15
+    },
+    {
+      "name": "Determinism",
+      "pct": 10
+    },
+    {
+      "name": "Richness & Extensibility",
+      "pct": 5
+    },
+    {
+      "name": "Skill Portability",
+      "pct": 5
+    }
+  ],
+  "skills": [
+    {
+      "slug": "vello-dsl-video",
+      "rank": 1,
+      "title": "vello-dsl",
+      "stackSummary": "Rust + Vello + Taffy Flexbox + JSON DSL",
+      "group": "GPU Compute",
+      "categoryDetail": "Custom Engine (JSON + Flexbox + GPU)",
+      "score": 4.93,
+      "renderSeconds": 2.73,
+      "fpsEndToEnd": 109.9,
+      "sizeMb": 2.0,
+      "license": "MIT / Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by vello-dsl (Custom Engine: Rust + Taffy + Vello + JSON DSL). Best for: Flagship standalone AI-authored 9:16 Reels/Shorts engine — instant JSON authoring, safe-zone linting, and 2.7s GPU renders.",
+      "useCase": "Flagship standalone AI-authored 9:16 Reels/Shorts engine — instant JSON authoring, safe-zone linting, and 2.7s GPU renders",
+      "prerequisites": [
+        "Rust/Cargo 1.89+, Vulkan/DX12/Metal GPU, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "vello==0.12.1",
+        "taffy==0.17.0",
+        "wgpu==30.0.2",
+        "skrifa==0.50.0",
+        "serde==1.0",
+        "serde_json==1.0"
+      ],
+      "strengths": [
+        "ALL-TIME #1 CHAMPION: Closes the Pareto gap between authoring speed and render speed — HyperFrames-level AI authoring DX (declarative JSON + live safe-zone linter) at Vello's raw 2.73s (109.9 fps E2E) speed!",
+        "Only 0.02s slower than hand-coded Rust vello-rust (2.73s vs 2.71s; 0.86s GPU+Taffy = 348.8 fps!) while requiring ZERO compile per video",
+        "Built-in Taffy 0.17 CSS Flexbox auto-layout measured directly via skrifa + instant zero-GPU `--lint` validator for 9:16 Reels safe zones & text overflow",
+        "Single 9.09 MB standalone portable executable — zero browser, zero Node, zero Python, zero Pillow, zero CUDA toolkit",
+        "Easiest possible Agent Skill export: copy one binary + JSON schema + SKILL.md!"
+      ],
+      "tradeoffs": [
+        "Currently covers a curated set of declarative primitives (orbital_rings, flex_stack, robot_mascot, pipeline, metric_card, hero_card) — needs image/SVG embeds, parley rich wrapping, and custom WGSL background layer to match HyperFrames/Hybrid generality",
+        "No true 3D camera/PBR lighting (pair with godot-movie-maker or blender-bpy for 3D insert shots)",
+        "Requires FFmpeg on PATH for H.264/AAC muxing"
+      ],
+      "recommendedFor": "Fastest AI Reels",
+      "supportsLint": true,
+      "hasMedia": true,
+      "videoUrl": "media/videos/vello-dsl-video.mp4",
+      "posterUrl": "media/posters/vello-dsl-video.jpg",
+      "sheetUrl": "media/sheets/vello-dsl-video.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vello-dsl-video/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vello-dsl-video/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vello-dsl-video/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vello-dsl-video"
+    },
+    {
+      "slug": "shader-takumi-hybrid",
+      "rank": 2,
+      "title": "Shader + Takumi + Skia",
+      "stackSummary": "ModernGL GLSL + Takumi Flexbox + Skia",
+      "group": "Hybrid",
+      "categoryDetail": "Multi-Stack Hybrid (GLSL + Flexbox + Skia)",
+      "score": 4.76,
+      "renderSeconds": 11.62,
+      "fpsEndToEnd": 25.8,
+      "sizeMb": 4.11,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Hybrid: ModernGL VFX + Takumi Flexbox + Skia. Best for: Flagship cinematic Reels/Shorts combining live GLSL/CUDA shader atmospheres with HTML/CSS Flexbox UI cards and 350+ fps vector animation — zero browser required.",
+      "useCase": "Flagship cinematic Reels/Shorts combining live GLSL/CUDA shader atmospheres with HTML/CSS Flexbox UI cards and 350+ fps vector animation — zero browser required",
+      "prerequisites": [
+        "Node.js 20+, Python 3.12+ (or uv), OpenGL 3.3+, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "moderngl==5.13.0",
+        "glcontext==3.3.0",
+        "numpy==2.5.5",
+        "@takumi-rs/core@2.23.2",
+        "@napi-rs/canvas@1.2.1"
+      ],
+      "strengths": [
+        "NEW #1 VISUAL POLISH (5.0/5): volumetric GLSL aurora + radial shockwave + cyber horizon grid + bokeh orbs behind razor-sharp full-res Skia mascot & Takumi Rust Flexbox glass cards",
+        "11.62s total (25.8 fps!) even on integrated Intel UHD — 2.6x faster than moderngl-shader (30.48s), 3.6x faster than takumi-raster (42.01s), 2.25x faster than napi-skia-webcodecs (26.17s)!",
+        "Proves the hybrid thesis completely: takumi_prebake=0.02s, vfx_read=0.52s, skia_comp=0.71s (422 fps — 23.9x faster than S13's 16.97s Pillow overlay!)",
+        "Zero browser, zero temp files on disk (streaming pipes), 5s total isolated install (3 Python wheels in 0.8s + 5 npm packages in 4s)",
+        "Unlimited pluggable ceiling: swap vfx_shader.py for Taichi CUDA particles or any Shadertoy shader while keeping HTML/CSS Flexbox UI cards via Takumi"
+      ],
+      "tradeoffs": [
+        "Dual-runtime orchestration (Node.js + Python + FFmpeg) lowers standalone Skill Portability vs single-binary vello-rust/typst",
+        "FFmpeg H.264 stdin backpressure consumes 9.77s (84% of wall-clock) — NVENC or faster preset would approach ~2s total",
+        "Animated atmospheric aurora/bokeh compresses heavier than flat vectors (4.11 MB vs 1.04-1.95 MB)"
+      ],
+      "recommendedFor": "Best Shader Hybrid",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/shader-takumi-hybrid.mp4",
+      "posterUrl": "media/posters/shader-takumi-hybrid.jpg",
+      "sheetUrl": "media/sheets/shader-takumi-hybrid.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/shader-takumi-hybrid/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/shader-takumi-hybrid/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/shader-takumi-hybrid/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/shader-takumi-hybrid"
+    },
+    {
+      "slug": "vello-vector-engine",
+      "rank": 3,
+      "title": "Vello Rust",
+      "stackSummary": "Rust + `wgpu 30` + Vello compute vector",
+      "group": "GPU Compute",
+      "categoryDetail": "Native Rust GPU Compute",
+      "score": 4.73,
+      "renderSeconds": 2.71,
+      "fpsEndToEnd": 110.7,
+      "sizeMb": 1.95,
+      "license": "Apache-2.0 / MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Vello (Rust wgpu Compute Vector). Best for: Fastest programmatic 2D video renderer on Earth — standalone native skills, batch Reels generation, and core engine for a custom AI-authored DSL video engine.",
+      "useCase": "Fastest programmatic 2D video renderer on Earth — standalone native skills, batch Reels generation, and core engine for a custom AI-authored DSL video engine",
+      "prerequisites": [
+        "Rust/Cargo 1.89+, Vulkan/DX12/Metal GPU, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "vello==0.12.1",
+        "wgpu==30.0.2",
+        "skrifa==0.50.0",
+        "pollster==0.4.0"
+      ],
+      "strengths": [
+        "SHATTERED EVERY RECORD: 2.71s TOTAL wall-clock (110.5 fps end-to-end!) including GPU init, render, readback, H.264 encode, and AAC 48kHz audio mux — 8.6x faster than our previous #1 fastest engine (typst 23.32s)!",
+        "vello_gpu = 0.83s (361.4 fps!) for 300 1080x1920 frames on RTX 4060 Vulkan — matching Skia's draw speed WITH built-in analytic Gaussian blur, clip layers, gradients, and GPU glyphs",
+        "Single 8.25 MB native Windows binary — zero browser, zero Python, zero Node, zero Pillow (total Cargo cache + target on F: only 935 MB)",
+        "Visual Polish 4.9/5, Text Crispness 4.9/5, Motion 4.9/5, Determinism 5.0/5, compact 1.95 MB MP4",
+        "Ideal low-level core for building a custom DSL video engine (pair with `taffy` Flexbox + `parley` text shaping + JSON/DSL compiler — see `vello-dsl-video`)."
+      ],
+      "tradeoffs": [
+        "Lower AI authoring speed (3.6/5) in raw Rust: verbose manual coordinates, Rust compile step (1m27s cold / ~2s incremental), and no CSS Flexbox/Grid without adding taffy",
+        "Minimal manual skrifa glyph loop lacks HarfBuzz ligatures/bidi/line-wrapping (add parley for full rich text layout)",
+        "Requires a Vulkan/DX12/Metal GPU adapter (or software fallback) and FFmpeg for MP4 encoding"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/vello-vector-engine.mp4",
+      "posterUrl": "media/posters/vello-vector-engine.jpg",
+      "sheetUrl": "media/sheets/vello-vector-engine.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vello-vector-engine/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vello-vector-engine/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vello-vector-engine/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vello-vector-engine"
+    },
+    {
+      "slug": "godot-movie-renderer",
+      "rank": 4,
+      "title": "Godot 4.8",
+      "stackSummary": "Godot 4.8 Forward+ Vulkan 3D + 2D HUD",
+      "group": "3D PBR",
+      "categoryDetail": "3D / Game Engine (MIT Portable)",
+      "score": 4.69,
+      "renderSeconds": 26.11,
+      "fpsEndToEnd": 11.5,
+      "sizeMb": 2.39,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Godot 4.8 Movie Maker (Forward+ Vulkan 3D+2D). Best for: Rich 3D+2D hybrid reels, game-style explainers, rigged glTF characters, physics simulations, and unified MIT studio skills without needing a browser.",
+      "useCase": "Rich 3D+2D hybrid reels, game-style explainers, rigged glTF characters, physics simulations, and unified MIT studio skills without needing a browser",
+      "prerequisites": [
+        "Portable Godot 4.x (~70 MB zip, auto-downloaded by setup.ps1), Vulkan GPU, Python 3, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "godot==4.8-stable"
+      ],
+      "strengths": [
+        "DARK HORSE 3D WINNER: 26.11s warm-cache total (11.5 fps!) — 1.4x faster than babylonjs-webgpu (36.63s) and 1.8x smaller MP4 (2.39 MB vs 4.21 MB)!",
+        "Unified 2D + 3D + ACES Filmic Glow + shadows + fog + physics + GPUParticles3D + glTF + CanvasLayer TrueType HUD inside ONE portable 152 MB MIT executable",
+        "Self-contained `_sc_` mode stores all caches strictly inside <VE_TOOLS_ROOT>\\bin\\godot\\editor_data\\ (zero %APPDATA% on C:, zero browser/Node/pip deps)",
+        "Offscreen SubViewport (1080x1920) + `await RenderingServer.frame_post_draw` guarantees true full-res capture immune to OS laptop window-height clamping"
+      ],
+      "tradeoffs": [
+        "Requires a display context (compact preview window) instead of pure `--headless` when capturing GPU Vulkan frames",
+        "Vertical 9:16 Camera3D FOV math (`keep_height`) requires pulling camera far back (z=19) to avoid clipping wide 3D rigs/cards",
+        "152 MB portable binary + 41.0s first-run Vulkan shader compile before warm cache speeds up subsequent renders to 26.1s"
+      ],
+      "recommendedFor": "Best 3D + 2D HUD",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/godot-movie-renderer.mp4",
+      "posterUrl": "media/posters/godot-movie-renderer.jpg",
+      "sheetUrl": "media/sheets/godot-movie-renderer.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/godot-movie-renderer/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/godot-movie-renderer/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/godot-movie-renderer/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/godot-movie-renderer"
+    },
+    {
+      "slug": "pixijs-motion",
+      "rank": 5,
+      "title": "PixiJS v8 WebGPU",
+      "stackSummary": "PixiJS v8 headless WebGPU 2D + GSAP",
+      "group": "Web / Chrome",
+      "categoryDetail": "Node.js + Headless Chrome (Web/WebGPU)",
+      "score": 4.65,
+      "renderSeconds": 35.65,
+      "fpsEndToEnd": 8.4,
+      "sizeMb": 1.6,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by PixiJS v8 (WebGPU 2D). Best for: Best all-around GPU 2D motion graphics engine: particles, glow/filters, custom shaders, sprites, and rich vector reels.",
+      "useCase": "Best all-around GPU 2D motion graphics engine: particles, glow/filters, custom shaders, sprites, and rich vector reels",
+      "prerequisites": [
+        "Node.js 20+, Google Chrome (system), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "pixi.js@8.24.0",
+        "gsap@3.15.1",
+        "playwright-core@1.66.1"
+      ],
+      "strengths": [
+        "True headless WebGPU activated on first try in system Chrome (zero Chromium download, zero bundler)",
+        "14 npm packages in 15s; single self-contained index.html worked cleanly on the very first run",
+        "Real GPU BlurFilter glow orbs, glowing rim, glowing traveling packet, FillGradient typography, 80 particles, masked shimmer",
+        "3x faster than HyperFrames (35.65s vs 105.47s) with crisp 1.60 MB MP4 output"
+      ],
+      "tradeoffs": [
+        "Manual coordinate positioning (no CSS Flexbox/Grid auto-layout out of the box)",
+        "Requires headless browser (Chrome) for pixel capture/export",
+        "2D-first (true 3D cameras/PBR lighting require Three.js/Babylon.js — tested next in S10)"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/pixijs-motion.mp4",
+      "posterUrl": "media/posters/pixijs-motion.jpg",
+      "sheetUrl": "media/sheets/pixijs-motion.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/pixijs-motion/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/pixijs-motion/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/pixijs-motion/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/pixijs-motion"
+    },
+    {
+      "slug": "typst-diagram-video",
+      "rank": 6,
+      "title": "Typst 0.15",
+      "stackSummary": "Typst 0.15.1 single-process batch",
+      "group": "Typography / Math",
+      "categoryDetail": "Browserless Typography & Diagrams",
+      "score": 4.61,
+      "renderSeconds": 23.32,
+      "fpsEndToEnd": 12.9,
+      "sizeMb": 1.04,
+      "license": "Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Typst (Single-Process Rust Batch). Best for: Educational/technical Reels, code walkthroughs, math/equation explainers, crisp diagrams, and SVG/caption asset generation.",
+      "useCase": "Educational/technical Reels, code walkthroughs, math/equation explainers, crisp diagrams, and SVG/caption asset generation",
+      "prerequisites": [
+        "Typst standalone binary (~21 MB, auto-installed by setup.ps1), Python 3 stdlib, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "typst@0.15.1"
+      ],
+      "strengths": [
+        "DARK HORSE WINNER: 23.32s total (16.22s for all 300 1080x1920 frames = 12.9 fps) — fastest browserless typography & diagram engine in the catalog!",
+        "#1 Text Crispness (5.0/5): publication-grade typesetting + native zero-LaTeX math equations",
+        "#1 Portability (5.0/5): ONE 21.4 MB standalone Rust binary, Apache-2.0, zero browser/Node/Python/LaTeX deps",
+        "1.04 MB crisp MP4 with radial/linear gradients and exact deterministic pure-functional rendering"
+      ],
+      "tradeoffs": [
+        "Cold-spawning typst.exe per frame is 7.2x slower (167.24s) — single-process multi-page batch mode (f-{0p}.png) is essential",
+        "No native 3D, GLSL shaders, glow/bloom, video decoding, or audio mixing",
+        "Minor Typst syntax learning curve between code mode and content mode (# prefix)"
+      ],
+      "recommendedFor": "Crispest Text & Math",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/typst-diagram-video.mp4",
+      "posterUrl": "media/posters/typst-diagram-video.jpg",
+      "sheetUrl": "media/sheets/typst-diagram-video.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/typst-diagram-video/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/typst-diagram-video/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/typst-diagram-video/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/typst-diagram-video"
+    },
+    {
+      "slug": "manimgx-animator",
+      "rank": 7,
+      "title": "ManimGX",
+      "stackSummary": "ManimGX (Python + Rust/`wgpu` GPU)",
+      "group": "Typography / Math",
+      "categoryDetail": "Python Native / GPU Compute",
+      "score": 4.61,
+      "renderSeconds": 27.62,
+      "fpsEndToEnd": 10.9,
+      "sizeMb": 1.15,
+      "license": "MIT / Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by ManimGX (Rust + wgpu). Best for: Best all-around Tier 1 engine for math, diagrams, technical explainers, and agent-authored Python videos.",
+      "useCase": "Best all-around Tier 1 engine for math, diagrams, technical explainers, and agent-authored Python videos",
+      "prerequisites": [
+        "Python 3.14+ (or `uv`), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "manimgx==0.1.1",
+        "manimgx-fonts==2026.9.26.post1",
+        "skia-pathops==0.9.2"
+      ],
+      "strengths": [
+        "5.1x faster than Manim CE on the EXACT same scene (27.62s vs 139.84s; 25.7s GPU render)",
+        "Prebuilt win_amd64 Python 3.14 abi3 wheel installed in 19s — zero Rust compile, zero LaTeX, zero Chromium",
+        "Built-in AI agent feedback loop: auto storyboard PNGs + layout linter catching pixel text height & line/text overlaps",
+        "Heavier, punchier true-bold Inter typography than Manim CE + built-in encoder & Typst/mitex math"
+      ],
+      "tradeoffs": [
+        "Very young v0.1.1 release — minor API diffs vs Manim CE (top-level easing imports, read-only derived frame_width)",
+        "Layout linter had some noisy false-positives on intentional faint background grid lines & orbs",
+        "Sequential self.play() clock pattern inherited from Manim CE; flat CSS-less UI primitives compared to HTML/GSAP"
+      ],
+      "recommendedFor": "Best Math Explainer",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/manimgx-animator.mp4",
+      "posterUrl": "media/posters/manimgx-animator.jpg",
+      "sheetUrl": "media/sheets/manimgx-animator.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/manimgx-animator/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/manimgx-animator/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/manimgx-animator/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/manimgx-animator"
+    },
+    {
+      "slug": "vector-rig-composer",
+      "rank": 8,
+      "title": "ThorVG Lottie",
+      "stackSummary": "ThorVG C++ Vector + native Lottie",
+      "group": "Browserless",
+      "categoryDetail": "Python Native / GPU Compute",
+      "score": 4.58,
+      "renderSeconds": 32.9,
+      "fpsEndToEnd": 9.1,
+      "sizeMb": 1.26,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by ThorVG (C++ Vector + Lottie Runtime). Best for: Browserless Lottie/SVG vector motion graphics, drop-in animated stickers/mascots, and lightweight Python video skills.",
+      "useCase": "Browserless Lottie/SVG vector motion graphics, drop-in animated stickers/mascots, and lightweight Python video skills",
+      "prerequisites": [
+        "Python 3.14+ (or `uv`), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "thorvg-python==1.1.4",
+        "pillow==13.0.0",
+        "numpy==2.5.5"
+      ],
+      "strengths": [
+        "4.23s uv install (3 wheels on Python 3.14) — prebuilt Windows x64 C++ DLL, zero browser, zero Rust compile",
+        "Native LottieAnimation playback + TrimPath stroke draw-on + Linear/RadialGradient text + C++ DropShadow/GaussianBlur/MotionBlur",
+        "32.90s total (9.1 fps) multi-threaded 8-thread CPU vector rasterizer, compact 1.26 MB MP4",
+        "Near-perfect Portability (4.9/5) and Visual Polish (4.7/5)"
+      ],
+      "tradeoffs": [
+        "ctypes-style API quirks: (Result, value) tuple returns, TTF fonts registered by filename stem (not CSS family name), manual ref() ownership when reusing Lottie Picture across frames",
+        "No 3D/WebGL shaders or CSS Flexbox/Grid auto-layout",
+        "Hand-authoring complex Lottie JSON rigs purely in code is verbose (best consuming designer/template .json assets)"
+      ],
+      "recommendedFor": "Best Lottie & Rigs",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/vector-rig-composer.mp4",
+      "posterUrl": "media/posters/vector-rig-composer.jpg",
+      "sheetUrl": "media/sheets/vector-rig-composer.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vector-rig-composer/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/vector-rig-composer/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vector-rig-composer/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/vector-rig-composer"
+    },
+    {
+      "slug": "web3d-motion-studio",
+      "rank": 9,
+      "title": "Babylon.js 9",
+      "stackSummary": "Babylon.js 9 3D PBR + 2D HUD",
+      "group": "3D PBR",
+      "categoryDetail": "Node.js + Headless Chrome (Web/WebGPU)",
+      "score": 4.56,
+      "renderSeconds": 36.63,
+      "fpsEndToEnd": 8.2,
+      "sizeMb": 4.21,
+      "license": "Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Babylon.js 9 (3D PBR + HUD). Best for: 3D product reveals, isometric tech stacks, orbiting hero shots, glTF character animation, and cinematic Shorts.",
+      "useCase": "3D product reveals, isometric tech stacks, orbiting hero shots, glTF character animation, and cinematic Shorts",
+      "prerequisites": [
+        "Node.js 20+, Google Chrome (system), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "babylonjs@9.40.0",
+        "playwright-core@1.66.1"
+      ],
+      "strengths": [
+        "Tied #1 Visual Polish (4.9/5) and sole #1 Richness (5.0/5): real PBR reflections, shadow maps, GlowLayer, fog, orbiting 3D cameras",
+        "2 npm packages installed in 4s — zero bundler, zero Chromium download onto C:",
+        "36.63s (8.2 fps) for FULL 3D PBR + real cast shadows + 34 floating 3D spheres + 2D HUD overlay",
+        "Composited 2D Canvas HUD keeps text razor-sharp over complex 3D scenes"
+      ],
+      "tradeoffs": [
+        "Headless Chromium WebGPUEngine swapchain returned blank on synchronous ctx.drawImage() — used WebGL2 preserveDrawingBuffer:true instead",
+        "9:16 vertical camera framing, FOV, and GlowLayer exposure needed an extra tuning pass",
+        "4.21 MB output (higher detail/fog/moving 3D lighting compresses heavier than flat 2D)"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/web3d-motion-studio.mp4",
+      "posterUrl": "media/posters/web3d-motion-studio.jpg",
+      "sheetUrl": "media/sheets/web3d-motion-studio.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/web3d-motion-studio/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/web3d-motion-studio/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/web3d-motion-studio/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/web3d-motion-studio"
+    },
+    {
+      "slug": "skia-webcodecs-video",
+      "rank": 10,
+      "title": "Skia + WebCodecs",
+      "stackSummary": "`@napi-rs/canvas` Skia + Mediabunny",
+      "group": "Browserless",
+      "categoryDetail": "Node.js Browserless Native",
+      "score": 4.49,
+      "renderSeconds": 26.17,
+      "fpsEndToEnd": 11.5,
+      "sizeMb": 1.23,
+      "license": "MIT / MPL-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Browserless Skia + WebCodecs + Mediabunny. Best for: Ultra-fast headless Reels/Shorts rendering & flagship core for a custom browserless engine.",
+      "useCase": "Ultra-fast headless Reels/Shorts rendering & flagship core for a custom browserless engine",
+      "prerequisites": [
+        "Node.js 20+ (zero browser, zero FFmpeg CLI required for encode)",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "@napi-rs/canvas@1.2.1",
+        "mediabunny@1.66.8",
+        "@mediabunny/server@1.66.8"
+      ],
+      "strengths": [
+        "INSANE draw speed: 0.84s for all 300 1080x1920 frames (357 fps) on Skia — ~48x faster draw than Takumi",
+        "Zero Chromium and zero FFmpeg CLI spawn — direct MP4 + AAC 48kHz muxing inside Node",
+        "Dead-center typography and crisp shadows/clips/gradients via standard HTML5 Canvas 2D API",
+        "8s npm install with prebuilt Windows native binaries"
+      ],
+      "tradeoffs": [
+        "No built-in CSS Flexbox/Grid auto-layout (manual coordinate math required for UI cards)",
+        "Auto h264_nvenc failed on NVIDIA driver reporting NVENC 13.0 (node-av required 13.1 / driver 610+); fell back to software AVC (24.5s encode)",
+        "No native 3D, GLSL shaders, or physics simulation"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/skia-webcodecs-video.mp4",
+      "posterUrl": "media/posters/skia-webcodecs-video.jpg",
+      "sheetUrl": "media/sheets/skia-webcodecs-video.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/skia-webcodecs-video/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/skia-webcodecs-video/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/skia-webcodecs-video/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/skia-webcodecs-video"
+    },
+    {
+      "slug": "taichi-physics-reel",
+      "rank": 11,
+      "title": "Taichi CUDA",
+      "stackSummary": "Python + Taichi CUDA GPU Physics",
+      "group": "Physics / VFX",
+      "categoryDetail": "Python Native / GPU Compute",
+      "score": 4.49,
+      "renderSeconds": 28.96,
+      "fpsEndToEnd": 10.4,
+      "sizeMb": 6.86,
+      "license": "Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Taichi (Python CUDA GPU Physics Simulation). Best for: Physics-driven VFX reels, data/swarm simulations, glowing particle transitions, and GPU background layers paired with a fast 2D UI compositor.",
+      "useCase": "Physics-driven VFX reels, data/swarm simulations, glowing particle transitions, and GPU background layers paired with a fast 2D UI compositor",
+      "prerequisites": [
+        "Python 3.12+ (or `uv`), FFmpeg, NVIDIA CUDA or Vulkan GPU",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "taichi==1.7.4",
+        "numpy==1.26.4",
+        "pillow==13.0.0"
+      ],
+      "strengths": [
+        "First engine running directly on the NVIDIA RTX 4060 via CUDA (arch=cuda) using pure Python @ti.kernel — zero GLSL/C++/Rust/browser",
+        "12,000 live spring-damper + vortex particles with persistent additive trails and filmic Reinhard tonemap in 7.31s (41.0 fps including GPU->CPU readback)",
+        "Unmatched simulation ceiling for physics reels: fluids, cloth, MPM sand/snow, soft bodies, plasma streams, 100k+ particle swarms",
+        "28.96s warm-cache total (10.4 fps) — beats most browser and CPU engines"
+      ],
+      "tradeoffs": [
+        "No native typography or UI layout: Pillow RGBA overlay consumed 16.97s (59% of total render time!) — screams for @napi-rs/canvas hybrid in S15",
+        "High-frequency particle shimmer inflates H.264 bitrate (6.86 MB at CRF 21 vs 1.04-1.60 MB for vector engines; 12.86 MB at CRF 18)",
+        "Heavier runtime requirement: Python 3.12 + numpy<2 pin + CUDA/Vulkan GPU + offline kernel cache",
+        "Taichi syntax quirks (incompatible with `from __future__ import annotations`, explicit return vector types, no branch-local variable creation)"
+      ],
+      "recommendedFor": "Best GPU Physics",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/taichi-physics-reel.mp4",
+      "posterUrl": "media/posters/taichi-physics-reel.jpg",
+      "sheetUrl": "media/sheets/taichi-physics-reel.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/taichi-physics-reel/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/taichi-physics-reel/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/taichi-physics-reel/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/taichi-physics-reel"
+    },
+    {
+      "slug": "blender-bpy-studio",
+      "rank": 12,
+      "title": "Blender 5.3",
+      "stackSummary": "Blender 5.3 headless `bpy` EEVEE + AgX",
+      "group": "3D PBR",
+      "categoryDetail": "3D / Studio PBR (Headless bpy)",
+      "score": 4.38,
+      "renderSeconds": 81.23,
+      "fpsEndToEnd": 3.7,
+      "sizeMb": 1.89,
+      "license": "GPL-2.0+",
+      "isGpl": true,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Blender 5.3 Python (bpy + EEVEE + AgX). Best for: Hero cinematic 3D product reveals, studio-lit Shorts, Geometry Nodes simulations, and stylized 2.5D Grease Pencil shots where render speed is secondary to studio lighting.",
+      "useCase": "Hero cinematic 3D product reveals, studio-lit Shorts, Geometry Nodes simulations, and stylized 2.5D Grease Pencil shots where render speed is secondary to studio lighting",
+      "prerequisites": [
+        "Portable Blender 4.2+/5.x (~400 MB zip, ~955 MB extracted), Python 3, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "blender==5.3.1",
+        "bpy"
+      ],
+      "strengths": [
+        "Unmatched studio product-render aesthetics: real 3-point Area Lights, smooth beveled PBR metal/roughness, AgX cinematic tone curve, and specular sweeps across every card and node",
+        "Smallest 3D MP4 in the entire bake-off (1.89 MB vs Godot 2.39 MB and Babylon.js 4.21 MB)",
+        "Surprisingly fast for full Blender 5.3.1 EEVEE: 81.23s total (3.7 fps) — beats both hyperframes (105.47s) and manim-ce (139.84s) on the first try!",
+        "Highest theoretical ceiling on Earth: Cycles path tracing, Geometry Nodes, Grease Pencil 2.5D, fluids/cloth/smoke, rigging/IK, and native 3D extruded vector FONT objects"
+      ],
+      "tradeoffs": [
+        "Heaviest footprint (405.6 MB zip, 954.6 MB extracted portable install on F:)",
+        "3.1x slower than godot-movie-maker (26.11s) and 30x slower than vello-rust (2.71s)",
+        "Blender 5.x API churn: legacy scene.use_nodes compositor replaced by compositing_node_group (skipped Fog Glow here), and AgX slightly desaturates bright emission colors into pastels",
+        "More verbose bpy boilerplate than GDScript/HTML/Typst; small mono 3D text loses crispness vs 2D HarfBuzz/Skia"
+      ],
+      "recommendedFor": "Studio 3D Reveals",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/blender-bpy-studio.mp4",
+      "posterUrl": "media/posters/blender-bpy-studio.jpg",
+      "sheetUrl": "media/sheets/blender-bpy-studio.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/blender-bpy-studio/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/blender-bpy-studio/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/blender-bpy-studio/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/blender-bpy-studio"
+    },
+    {
+      "slug": "motion-canvas-explainer",
+      "rank": 13,
+      "title": "Motion Canvas",
+      "stackSummary": "Motion Canvas TS + custom Stage bridge",
+      "group": "Web / Chrome",
+      "categoryDetail": "Node.js + Headless Chrome (Web/WebGPU)",
+      "score": 4.36,
+      "renderSeconds": 29.89,
+      "fpsEndToEnd": 10.0,
+      "sizeMb": 0.97,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Motion Canvas. Best for: Polished technical explainers, animated diagrams, code/math walkthroughs where live preview studio shines.",
+      "useCase": "Polished technical explainers, animated diagrams, code/math walkthroughs where live preview studio shines",
+      "prerequisites": [
+        "Node.js 20+, Google Chrome (system), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "@motion-canvas/core@3.17.2",
+        "@motion-canvas/2d@3.17.2",
+        "@motion-canvas/vite-plugin@3.17.2",
+        "vite@5.4.19",
+        "playwright-core@1.66.1"
+      ],
+      "strengths": [
+        "Silky reactive signals + generator timelines (yield* all/delay/tween) — best motion ergonomics so far (4.8/5)",
+        "3.5x faster than HyperFrames (29.89s vs 105.47s) using system Chrome + lossless PNG blob loopback",
+        "Smallest MP4 yet (0.97 MB) with razor-sharp vector/text output and native Line end={0->1} draw-on",
+        "Includes full interactive live studio editor via npm run dev"
+      ],
+      "tradeoffs": [
+        "No built-in headless CLI renderer — required custom Stage + PlaybackManager + PlaybackStatus + NoopTimeEvents bridge",
+        "Needs Vite 5 pinned (peer conflict with Vite 8); raw RGBA loopback was 1s/frame (switched to PNG blob for 8.5x speedup)",
+        "Center-origin coordinate system and verbose Gradient API take more boilerplate than CSS/HTML for web-style cards",
+        "No built-in audio muxing inside our minimal headless Stage bridge (muxed cleanly via FFmpeg)"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/motion-canvas-explainer.mp4",
+      "posterUrl": "media/posters/motion-canvas-explainer.jpg",
+      "sheetUrl": "media/sheets/motion-canvas-explainer.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/motion-canvas-explainer/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/motion-canvas-explainer/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/motion-canvas-explainer/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/motion-canvas-explainer"
+    },
+    {
+      "slug": "hyperframes-video",
+      "rank": 14,
+      "title": "HyperFrames",
+      "stackSummary": "HyperFrames HTML/CSS/SVG + GSAP",
+      "group": "Web / Chrome",
+      "categoryDetail": "Node.js + Headless Chrome (Web/WebGPU)",
+      "score": 4.3,
+      "renderSeconds": 105.47,
+      "fpsEndToEnd": 2.8,
+      "sizeMb": 2.46,
+      "license": "Apache-2.0",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by HyperFrames (HTML/CSS/GSAP). Best for: Highest-DX agent-authored explainers, kinetic web typography, transparent overlays, and rapid HTML/GSAP prototypes.",
+      "useCase": "Highest-DX agent-authored explainers, kinetic web typography, transparent overlays, and rapid HTML/GSAP prototypes",
+      "prerequisites": [
+        "Node.js 20+, Google Chrome (system), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "hyperframes@0.10.52",
+        "gsap@3.15.1"
+      ],
+      "strengths": [
+        "Best AI authoring DX so far (5.0/5): plain HTML/CSS/SVG + GSAP + built-in lint, check, docs, snapshot, beats, audio CLI",
+        "Full browser CSS power: background-clip:text gradients, backdrop-filter blur, CSS 3D perspective, SVG stroke-dashoffset",
+        "Pixel-perfect HarfBuzz/Blink font rendering and dead-center Flexbox alignment",
+        "Supports transparent WebM/ProRes, parameterized --variables, --batch, local Kokoro TTS & Whisper"
+      ],
+      "tradeoffs": [
+        "Slowest render so far: 105.47s total (97.7s CLI = 2.8 fps); 15.8s browser setup + 78.0s 5-worker screenshot capture",
+        "Multiple Chrome workers timed out gracefully at shutdown (extra cleanup overhead)",
+        "Requires Chrome + relocating --frames-cache-dir off small C: drives; blocks file:/// font URLs unless --include-outside-files is passed",
+        "Defaults to downloading chrome-headless-shell unless PUPPETEER_EXECUTABLE_PATH points at system Chrome"
+      ],
+      "recommendedFor": "Best HTML/GSAP DX",
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/hyperframes-video.mp4",
+      "posterUrl": "media/posters/hyperframes-video.jpg",
+      "sheetUrl": "media/sheets/hyperframes-video.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/hyperframes-video/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/hyperframes-video/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/hyperframes-video/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/hyperframes-video"
+    },
+    {
+      "slug": "moderngl-shader-fx",
+      "rank": 15,
+      "title": "ModernGL GLSL",
+      "stackSummary": "ModernGL OpenGL 3.3 GLSL Shaders",
+      "group": "Physics / VFX",
+      "categoryDetail": "Python Native / GPU Compute",
+      "score": 4.29,
+      "renderSeconds": 30.48,
+      "fpsEndToEnd": 9.8,
+      "sizeMb": 3.6,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by ModernGL (Headless GLSL Shaders). Best for: Procedural VFX, glowing backgrounds, SDF transitions, lighting/bloom passes, and VFX layer inside hybrid engines.",
+      "useCase": "Procedural VFX, glowing backgrounds, SDF transitions, lighting/bloom passes, and VFX layer inside hybrid engines",
+      "prerequisites": [
+        "Python 3.14+ (or `uv`), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "moderngl==5.13.0",
+        "glcontext==3.3.0",
+        "numpy==2.5.5",
+        "pillow==13.0.0"
+      ],
+      "strengths": [
+        "Highest visual polish so far (4.9/5): true bloom, neon glow, SDF smooth-min, volumetric aurora, bokeh, laser edges, specular glass sweep",
+        "True headless OpenGL 3.3 context with zero display/browser (standalone=True)",
+        "Prebuilt Python 3.14 wheels installed in 17s via uv (cache on F:)",
+        "GPU shader + readback took only 12.20s even on integrated Intel UHD"
+      ],
+      "tradeoffs": [
+        "No native text/UI layout in GLSL — Pillow CPU overlay took 15.59s (>50% of total render time)",
+        "Raw GLSL SDF authoring has higher friction (column-major mat2 sign bugs, Y-up vs Y-down overlay coordinate sync)",
+        "Windows WGL headless context defaulted to Intel UHD instead of RTX 4060",
+        "High-amplitude animated grain bloats H.264 size (12.32 MB -> 3.60 MB after dialing grain down)"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/moderngl-shader-fx.mp4",
+      "posterUrl": "media/posters/moderngl-shader-fx.jpg",
+      "sheetUrl": "media/sheets/moderngl-shader-fx.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/moderngl-shader-fx/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/moderngl-shader-fx/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/moderngl-shader-fx/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/moderngl-shader-fx"
+    },
+    {
+      "slug": "revideo-studio",
+      "rank": 16,
+      "title": "Revideo",
+      "stackSummary": "Revideo (MIT Motion Canvas fork)",
+      "group": "Web / Chrome",
+      "categoryDetail": "Node.js + Headless Chrome (Web/WebGPU)",
+      "score": 4.25,
+      "renderSeconds": 62.51,
+      "fpsEndToEnd": 4.8,
+      "sizeMb": 0.73,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Revideo. Best for: Parameterized server-side generator videos & multi-worker cloud renders with MIT licensing.",
+      "useCase": "Parameterized server-side generator videos & multi-worker cloud renders with MIT licensing",
+      "prerequisites": [
+        "Node.js 20+, Google Chrome (system), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "@revideo/core@0.11.0",
+        "@revideo/2d@0.11.0",
+        "@revideo/renderer@0.11.0",
+        "@revideo/ui@0.11.0",
+        "vite@5.4.19"
+      ],
+      "strengths": [
+        "Official headless renderVideo() API (much cleaner than Motion Canvas's custom Stage bridge)",
+        "Smallest MP4 in the entire bake-off so far (0.73 MB) with crisp radial/linear Gradients",
+        "Built-in parallel worker support, parameterized variables, and MIT license",
+        "Skipped Puppeteer Chromium download cleanly by pointing to system Chrome"
+      ],
+      "tradeoffs": [
+        "2.1x slower than Motion Canvas custom PNG bridge (62.51s vs 29.89s at workers:1)",
+        "Windows bug in @revideo/renderer@0.11.0: unescaped backslashes in virtual module import require POSIX forward slashes",
+        "Unlisted peer dep (@revideo/ui) required at runtime even for headless renders",
+        "Silent bug: dynamic <Txt text={() => ...}> rendered blank in 0.11.0 (required explicit ref.text() inside tween); <Audio> resolved against parent public/"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/revideo-studio.mp4",
+      "posterUrl": "media/posters/revideo-studio.jpg",
+      "sheetUrl": "media/sheets/revideo-studio.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/revideo-studio/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/revideo-studio/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/revideo-studio/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/revideo-studio"
+    },
+    {
+      "slug": "takumi-kinetic-type",
+      "rank": 17,
+      "title": "Takumi Rust",
+      "stackSummary": "Takumi Rust Flexbox/Grid HTML layout",
+      "group": "Browserless",
+      "categoryDetail": "Node.js Browserless Native",
+      "score": 4.22,
+      "renderSeconds": 42.01,
+      "fpsEndToEnd": 7.1,
+      "sizeMb": 1.17,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Takumi (Rust Layout Engine). Best for: Kinetic typography, dynamic captions, data cards, UI reels, and overlay layer in hybrid engines.",
+      "useCase": "Kinetic typography, dynamic captions, data cards, UI reels, and overlay layer in hybrid engines",
+      "prerequisites": [
+        "Node.js 20+, FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "@takumi-rs/core@2.23.2"
+      ],
+      "strengths": [
+        "4s npm install with prebuilt Windows x64 native binary — zero Chromium/browser",
+        "Accepts plain HTML + CSS + inline SVG directly with no JSX/bundler required",
+        "Razor-sharp Inter & Cascadia Mono font rendering via registerFont",
+        "Direct format:'raw' RGBA pixel buffer pipes cleanly into FFmpeg"
+      ],
+      "tradeoffs": [
+        "42.01s for 10s 1080x1920 (~7.1 fps) on CPU; Beat 4 box-shadow blur noticeably slower (~11s / 60 frames)",
+        "Minor text-centering quirks inside inline SVG <text text-anchor='middle'> and some nested scaled flex cards",
+        "No built-in 3D, WebGL shaders, physics, or motion blur (best as UI/typography layer in hybrids)"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/takumi-kinetic-type.mp4",
+      "posterUrl": "media/posters/takumi-kinetic-type.jpg",
+      "sheetUrl": "media/sheets/takumi-kinetic-type.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/takumi-kinetic-type/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/takumi-kinetic-type/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/takumi-kinetic-type/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/takumi-kinetic-type"
+    },
+    {
+      "slug": "manim-ce-explainer",
+      "rank": 18,
+      "title": "Manim CE",
+      "stackSummary": "Manim Community Edition (PyCairo)",
+      "group": "Typography / Math",
+      "categoryDetail": "Python Native / GPU Compute",
+      "score": 3.91,
+      "renderSeconds": 139.84,
+      "fpsEndToEnd": 2.1,
+      "sizeMb": 1.36,
+      "license": "MIT",
+      "isGpl": false,
+      "version": "1.0.0",
+      "description": "Programmatic video skill powered by Manim Community Edition. Best for: Precision math visualizers, geometric morphs, LaTeX explainers, and technical diagrams.",
+      "useCase": "Precision math visualizers, geometric morphs, LaTeX explainers, and technical diagrams",
+      "prerequisites": [
+        "Python 3.12+ (or `uv`), FFmpeg",
+        "Optional low-disk-drive setting: set `$env:VE_TOOLS_ROOT = \"<path-to-large-drive>\"` before running `setup.ps1` to keep caches/binaries off your OS drive."
+      ],
+      "pinnedStack": [
+        "manim==0.22.1",
+        "pycairo==1.29.2",
+        "manimpango==0.7.1",
+        "moderngl==5.13.0",
+        "skia-pathops==0.9.2",
+        "av==19.1.0"
+      ],
+      "strengths": [
+        "Gold-standard crisp vector geometry, Create() stroke draw-on, and huge math/diagram ecosystem",
+        "Clean Python 3.12 isolated install via uv routed strictly to <VE_TOOLS_ROOT>\\",
+        "Compact 1.36 MB output with sharp ManimPango typography and zero Chromium",
+        "Huge LLM training representation for equations, plots, and morph animations"
+      ],
+      "tradeoffs": [
+        "Slowest engine in the bake-off so far: 139.84s total (131.46s CPU/PyCairo render = 2.1 fps)",
+        "Requires isolated Python 3.12 venv and 33 wheels (scipy, av, pycairo, manimpango) — 1m05s install",
+        "Sequential self.play() clock management + always_redraw() per-frame VGroup rebuilds add overhead",
+        "No built-in CSS-style blur/bloom/shadow or modern UI auto-layout primitives"
+      ],
+      "recommendedFor": null,
+      "supportsLint": false,
+      "hasMedia": true,
+      "videoUrl": "media/videos/manim-ce-explainer.mp4",
+      "posterUrl": "media/posters/manim-ce-explainer.jpg",
+      "sheetUrl": "media/sheets/manim-ce-explainer.png",
+      "skillMdUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/manim-ce-explainer/SKILL.md",
+      "cheatsheetUrl": "https://github.com/rutvij2811/OpenVideoEngine/blob/main/skills/manim-ce-explainer/references/cheatsheet.md",
+      "examplesUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/manim-ce-explainer/examples",
+      "folderUrl": "https://github.com/rutvij2811/OpenVideoEngine/tree/main/skills/manim-ce-explainer"
+    }
+  ]
+}

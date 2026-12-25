@@ -4,7 +4,7 @@
 - **License**: `MIT / Apache-2.0`
 - **Pinned Libraries**: `manimgx==0.1.1`, `manimgx-fonts==2026.9.26.post1`, `skia-pathops==0.9.2`
 - **Prerequisites**: Python 3.14+ (or `uv`), FFmpeg
-- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`27.62s`** (`10.9 fps`) · **`1.15 MB`** · Score **`4.58/5`**
+- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`27.62s`** (`10.9 fps`) · **`1.15 MB`** · Score **`4.61/5`**
 
 ## Standard Easing Presets
 - `easeOutCubic(x) = 1 - (1 - x)^3` (smooth entrances / settles)
@@ -22,17 +22,17 @@ python scripts/verify.py out/manimgx-animator.mp4 out/contact-sheet.png
 
 ## Engine Notes & Gotchas
 
-# `manimgx` — Sprint 08 Benchmark
+### `manimgx-animator` — Engine Notes
 
 Next-generation **ManimGX (`manimgx==0.1.1`)** — drop-in Manim Python API running on a **Rust + `wgpu` GPU core** with prebuilt Windows x64 `abi3` wheels (Python 3.14, `uv` cache on `<VE_TOOLS_ROOT>\`).
 
 ## Run
 ```powershell
 . .\scripts\env.ps1
-uv venv --python 3.14 engines/manimgx/.venv
-uv pip install --python engines/manimgx/.venv/Scripts/python.exe manimgx
-engines/manimgx/.venv/Scripts/python.exe engines/manimgx/render.py
-python scripts/verify_render.py manimgx
+# Run ./scripts/setup.ps1 (Windows) or ./scripts/setup.sh (macOS/Linux)
+# Dependencies are installed automatically by setup.ps1 / setup.sh
+./scripts/render.ps1  # or ./scripts/render.sh
+python scripts/verify.py out/manimgx-animator.mp4 out/contact-sheet.png
 python scripts/sync_tracker.py --validate --probe
 ```
 

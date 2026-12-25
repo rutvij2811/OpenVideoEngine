@@ -4,7 +4,7 @@
 - **License**: `Apache-2.0`
 - **Pinned Libraries**: `hyperframes@0.10.52`, `gsap@3.15.1`
 - **Prerequisites**: Node.js 20+, Google Chrome (system), FFmpeg
-- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`105.47s`** (`2.8 fps`) · **`2.46 MB`** · Score **`4.27/5`**
+- **Benchmark (1080×1920, 30 fps, 10.0s)**: **`105.47s`** (`2.8 fps`) · **`2.46 MB`** · Score **`4.30/5`**
 
 ## Standard Easing Presets
 - `easeOutCubic(x) = 1 - (1 - x)^3` (smooth entrances / settles)
@@ -22,15 +22,15 @@ python scripts/verify.py out/hyperframes-video.mp4 out/contact-sheet.png
 
 ## Engine Notes & Gotchas
 
-# `hyperframes` — Sprint 04 Benchmark
+### `hyperframes-video` — Engine Notes
 
 Agent-native HTML/CSS/SVG + GSAP deterministic video framework (`hyperframes@0.10.52`, Apache-2.0) running against **system Chrome** (`PUPPETEER_EXECUTABLE_PATH`) with frame cache relocated to `<VE_TOOLS_ROOT>\cache\hyperframes-frames` (zero downloads onto `C:\`).
 
 ## Run
 ```powershell
 . .\scripts\env.ps1
-node engines/hyperframes/render.mjs
-python scripts/verify_render.py hyperframes
+./scripts/render.ps1  # or ./scripts/render.sh
+python scripts/verify.py out/hyperframes-video.mp4 out/contact-sheet.png
 python scripts/sync_tracker.py --validate --probe
 ```
 

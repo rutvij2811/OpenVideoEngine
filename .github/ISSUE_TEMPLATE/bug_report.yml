@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a rendering, setup, validation, or showcase site issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a bug in **OpenVideoEngine**! Please include enough detail to reproduce it cleanly.
+  - type: input
+    id: skill
+    attributes:
+      label: Affected skill or area
+      description: e.g. `vello-dsl-video`, `shader-takumi-hybrid`, `install.sh`, `docs/` showcase
+      placeholder: vello-dsl-video
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Install via `npx skills add rutvij2811/OpenVideoEngine --skill ...`
+        2. Run `./scripts/setup.ps1` or `./scripts/setup.sh`
+        3. Run `./scripts/render.ps1` or `./scripts/render.sh`
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Output / Logs
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: Tool Versions & Hardware
+      description: FFmpeg, Node/Python/Rust versions, GPU, and whether `VE_TOOLS_ROOT` is set.
+      placeholder: FFmpeg 8.0, Node 24, Rust 1.89, RTX 4060, VE_TOOLS_ROOT unset

@@ -7,7 +7,7 @@ license: MIT
 
 # Revideo (`revideo-studio`)
 
-> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.26/5** · **10s 1080×1920 Render**: **`62.51s`** · **MP4 Size**: **`0.73 MB`** · **License**: `MIT`
+> **Category**: Node.js + Headless Chrome (Web/WebGPU) · **Score**: **4.25/5** · **10s 1080×1920 Render**: **`62.51s`** · **MP4 Size**: **`0.73 MB`** · **License**: `MIT`
 
 ## When to Use This Skill
 Parameterized server-side generator videos & multi-worker cloud renders with MIT licensing
@@ -20,6 +20,7 @@ Parameterized server-side generator videos & multi-worker cloud renders with MIT
 `@revideo/core@0.11.0`, `@revideo/2d@0.11.0`, `@revideo/renderer@0.11.0`, `@revideo/ui@0.11.0`, `vite@5.4.19`
 
 ## Quick Start (Isolated & Reproducible)
+**Windows (PowerShell):**
 ```powershell
 # 1. Install isolated dependencies
 .\scripts\setup.ps1
@@ -29,6 +30,18 @@ Parameterized server-side generator videos & multi-worker cloud renders with MIT
 
 # 3. Verify codec/resolution/audio + generate 5-frame contact sheet
 python .\scripts\verify.py .\out\revideo-studio.mp4 .\out\contact-sheet.png
+```
+
+**macOS / Linux (Bash):**
+```bash
+# 1. Install isolated dependencies
+./scripts/setup.sh
+
+# 2. Render the included 10s 1080x1920 sample clip (auto-generates 48 kHz beat audio)
+./scripts/render.sh
+
+# 3. Verify codec/resolution/audio + generate 5-frame contact sheet
+python3 ./scripts/verify.py ./out/revideo-studio.mp4 ./out/contact-sheet.png
 ```
 
 ## Determinism & Quality Rules
@@ -50,8 +63,8 @@ python .\scripts\verify.py .\out\revideo-studio.mp4 .\out\contact-sheet.png
 - Silent bug: dynamic <Txt text={() => ...}> rendered blank in 0.11.0 (required explicit ref.text() inside tween); <Audio> resolved against parent public/
 
 ## Included Files
-- `scripts/setup.ps1` — isolated dependency / binary installer
-- `scripts/render.ps1` — zero-hardcoded-path render runner
+- `scripts/setup.ps1` / `scripts/setup.sh` — isolated dependency / binary installer
+- `scripts/render.ps1` / `scripts/render.sh` — zero-hardcoded-path render runner
 - `scripts/verify.py` — standalone `ffprobe` + 5-frame contact sheet validator
 - `scripts/gen_audio.py` — deterministic 48 kHz beat track generator
 - `examples/` — working canary scene (`package-lock.json`, `package.json`, `render.ts`, `src`, `tsconfig.json`)

@@ -11,5 +11,11 @@ out/
 *.wav
 *.png
 !docs/*.png
+!docs/media/*.png
+!docs/media/*.svg
+!docs/media/videos/*.mp4
+!docs/media/posters/*.jpg
+!docs/media/posters/*.webp
+!docs/media/sheets/*.png
 .DS_Store
 Thumbs.db
